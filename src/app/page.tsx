@@ -1,4 +1,5 @@
 import { DepthRuler } from "@/components/log/depth-ruler";
+import { WellboreBackdrop } from "@/components/log/wellbore-backdrop";
 import { About } from "@/components/site/about";
 import { BackToTop } from "@/components/site/back-to-top";
 import { Backdrop } from "@/components/site/backdrop";
@@ -30,18 +31,21 @@ export default function Home() {
           and the capsule. data-app-ready lifts the veil only AFTER the
           capsule has fully dissolved, so the entrance animations start
           on a clean stage with no overlap. */}
-      <div className="site-shell flex min-h-screen flex-col">
+      <div className="site-shell relative flex min-h-screen flex-col">
+        <WellboreBackdrop />
         <SkipLink />
         <DepthRuler totalDepth={800} />
         <Header />
-        <main id="main" className="flex-1">
+        <main id="main" className="relative z-10 flex-1">
           <Hero />
           <About />
           <Projects />
           <Skills />
           <Contact />
         </main>
-        <Footer />
+        <div className="relative z-10 mt-auto">
+          <Footer />
+        </div>
         <BackToTop />
         {/* Game easter egg: the Konami code unlocks an achievement. */}
         <Konami />
