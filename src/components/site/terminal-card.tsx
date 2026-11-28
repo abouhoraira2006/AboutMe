@@ -6,10 +6,12 @@ import { cn } from "@/lib/utils";
 import { trackGlassPointer } from "./glass";
 import { useLocale } from "./providers";
 
-type HistoryEntry =
-  | { key: number; type: "preset"; id: string; cmdText: string }
-  | { key: number; type: "help"; cmdText: string }
-  | { key: number; type: "unknown"; cmdText: string };
+type NewHistoryEntry =
+  | { type: "preset"; id: string; cmdText: string }
+  | { type: "help"; cmdText: string }
+  | { type: "unknown"; cmdText: string };
+
+type HistoryEntry = NewHistoryEntry & { key: number };
 
 const ARABIC_RE = /[\u0600-\u06FF]/;
 
@@ -42,9 +44,9 @@ export function TerminalCard() {
     el.scrollTop = el.scrollHeight;
   }, [history]);
 
-  const appendEntry = (entry: Omit<HistoryEntry, "key"> & { key?: never }) => {
+  const appendEntry = (entry: NewHistoryEntry) => {
     const key = nextKeyRef.current++;
-    setHistory((prev) => [...prev.slice(-15), { ...entry, key } as HistoryEntry]);
+    setHistory((prev) => [...prev.slice(-15), { ...entry, key }]);
   };
 
   const runPreset = (id: string, cmdText: string) => {
