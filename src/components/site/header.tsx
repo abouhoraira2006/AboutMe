@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { EyeOff, Layers, Menu, PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -13,9 +13,22 @@ import { cn } from "@/lib/utils";
 import { useLocale } from "./providers";
 import { LangSwitcher } from "./lang-switcher";
 
+function formatDepth(depth: number): string {
+  return depth.toLocaleString("en-US");
+}
+
 export function Header() {
-  const { t } = useLocale();
+  const { t, wellMode, cycleWellMode } = useLocale();
+  const stations = t.depthRuler.stations;
   const [active, setActive] = useState("");
+  const [activeStationId, setActiveStationId] = useState<string>(
+    () => stations[0]?.id ?? "top",
+  );
+  const activeStationIdRef = useRef(activeStationId);
+
+  useEffect(() => {
+    activeStationIdRef.current = activeStationId;
+  }, [activeStationId]);
 
   const links = [
     { href: "#about", label: t.nav.about },
@@ -47,13 +60,84 @@ export function Header() {
     return () => observer.disconnect();
   }, [t]);
 
+  /* Track the active Hassi Messaoud station for the 1-line telemetry strip. */
+  useEffect(() => {
+    if (stations.length === 0) return;
+    let raf = 0;
+
+    const update = () => {
+      raf = 0;
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const nearBottom =
+        maxScroll > 0 &&
+        window.scrollY + window.innerHeight >= doc.scrollHeight - 24;
+
+      let nextId = stations[0].id;
+      if (nearBottom) {
+        nextId = stations[stations.length - 1].id;
+      } else {
+        const anchorY = window.innerHeight * 0.35;
+        for (const station of stations) {
+          const el = document.getElementById(station.sectionId);
+          if (!el) continue;
+          if (el.getBoundingClientRect().top <= anchorY) {
+            nextId = station.id;
+          }
+        }
+      }
+
+      if (nextId !== activeStationIdRef.current) {
+        activeStationIdRef.current = nextId;
+        setActiveStationId(nextId);
+      }
+    };
+
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [stations]);
+
+  const jumpToStation = useCallback((sectionId: string, id: string) => {
+    if (id !== activeStationIdRef.current) {
+      activeStationIdRef.current = id;
+      setActiveStationId(id);
+    }
+
+    const el = document.getElementById(sectionId);
+    if (!el) return;
+
+    const reducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    el.scrollIntoView({
+      behavior: reducedMotion ? "auto" : "smooth",
+      block: "start",
+    });
+  }, []);
+
+  const activeStation =
+    stations.find((station) => station.id === activeStationId) ?? stations[0];
+
+  const WellModeIcon =
+    wellMode === "side" ? PanelLeft : wellMode === "hidden" ? EyeOff : Layers;
+
   return (
-    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4 xl:ps-[296px]">
+    <header className="well-header-shift sticky top-0 z-50 px-3 pt-3 transition-[padding] duration-300 sm:px-4 sm:pt-4">
       {/* Floating obsidian glass capsule: permanent Liquid Glass showcase
           with emerald/cyan & amber-gold engineering accents and active
           scrollspy highlight. */}
       <div
-        className="entrance lg lens-full relative mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 rounded-full ps-4 pe-2 sm:max-w-3xl sm:ps-5"
+        className="entrance lg relative mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 rounded-full ps-4 pe-2 sm:max-w-3xl sm:ps-5"
         style={{ "--enter-d": "0ms", "--enter-y": "10px" } as React.CSSProperties}
       >
         <a
@@ -104,7 +188,25 @@ export function Header() {
           })}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
+          <button
+            type="button"
+            onClick={cycleWellMode}
+            aria-label={t.wellMode.switchTitle}
+            title={t.wellMode.switchTitle}
+            className={cn(
+              "lg press flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold transition-colors",
+              wellMode === "hidden"
+                ? "text-muted-foreground hover:text-foreground"
+                : "text-amber-300/95 hover:text-amber-200",
+            )}
+          >
+            <WellModeIcon
+              className="size-3.5 shrink-0 rtl:scale-x-[-1]"
+              aria-hidden
+            />
+            <span className="whitespace-nowrap">{t.wellMode[wellMode]}</span>
+          </button>
           <LangSwitcher />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -142,6 +244,85 @@ export function Header() {
           </DropdownMenu>
         </div>
       </div>
+
+      {/* Sleek 1-line Top Telemetry Strip beneath the floating header capsule */}
+      {wellMode !== "hidden" && activeStation ? (
+        <div className="mx-auto mt-2 max-w-2xl sm:max-w-3xl">
+          <div className="lg flex h-8 items-center justify-between gap-2 rounded-full px-3 text-[11px] sm:gap-3 sm:px-3.5">
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+              <span
+                aria-hidden
+                className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(16,185,129,0.85)]"
+              />
+              <span
+                dir="ltr"
+                className="tnum shrink-0 whitespace-nowrap font-mono font-semibold text-foreground"
+              >
+                {formatDepth(activeStation.depth)} m
+              </span>
+              <span aria-hidden className="shrink-0 text-white/25">
+                ·
+              </span>
+              <span
+                dir="ltr"
+                className="tnum shrink-0 whitespace-nowrap font-mono font-medium text-amber-300/90"
+              >
+                {activeStation.pressure}
+              </span>
+              <span
+                aria-hidden
+                className="hidden shrink-0 text-white/20 min-[420px]:inline"
+              >
+                |
+              </span>
+              <span className="hidden truncate font-medium text-amber-300/90 min-[420px]:inline">
+                {activeStation.petrolTitle}
+              </span>
+              <span
+                aria-hidden
+                className="hidden shrink-0 text-white/20 sm:inline"
+              >
+                /
+              </span>
+              <span className="hidden truncate font-medium text-cyan-300/90 sm:inline">
+                {activeStation.softwareTitle}
+              </span>
+            </div>
+
+            <div
+              role="navigation"
+              aria-label={t.depthRuler.jumpLabel}
+              className="flex shrink-0 items-center gap-1"
+            >
+              {stations.map((station) => {
+                const isCurrent = station.id === activeStation.id;
+                const depthLabel = `${formatDepth(station.depth)} m`;
+                return (
+                  <button
+                    key={station.id}
+                    type="button"
+                    onClick={() => jumpToStation(station.sectionId, station.id)}
+                    aria-label={`${t.depthRuler.jumpLabel}: ${depthLabel} — ${station.petrolTitle}`}
+                    aria-current={isCurrent ? "true" : undefined}
+                    title={`${depthLabel} · ${station.petrolTitle}`}
+                    className="press flex h-5 items-center justify-center rounded-full px-0.5 focus-visible:outline-none"
+                  >
+                    <span
+                      aria-hidden
+                      className={cn(
+                        "block rounded-full transition-all duration-200",
+                        isCurrent
+                          ? "h-1.5 w-4 bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.75)]"
+                          : "size-1.5 bg-white/30 hover:bg-emerald-400/85",
+                      )}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      ) : null}
     </header>
   );
 }

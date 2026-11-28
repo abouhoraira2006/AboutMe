@@ -113,6 +113,9 @@ export const viewport: Viewport = {
    fully static, so the inline script cannot inject anything. */
 const localeBootstrap = `(function(){try{var s=null;try{s=localStorage.getItem("locale")}catch(e){}if(!s){var n=(navigator.language||"en").toLowerCase();s=n.indexOf("ar")===0?"ar":"en"}if(s!=="en"&&s!=="ar"){s="en"}var d=document.documentElement;d.lang=s;d.dir=s==="ar"?"rtl":"ltr";if(s==="ar"){d.setAttribute("data-lang-ar","")}}catch(e){}})()`;
 
+/* Runs before first paint: restores the saved wellbore display mode. */
+const wellModeBootstrap = `(function(){try{var m=null;try{m=localStorage.getItem("well-mode")}catch(e){}if(m!=="backdrop"&&m!=="side"&&m!=="hidden"){m="backdrop"}document.documentElement.dataset.wellMode=m}catch(e){}})()`;
+
 /* Runs before first paint: marks the document as JS-enabled and ready
    immediately so entrance animations and BlurText reveal smoothly on
    first paint with no loader screen blocking the page. */
@@ -179,11 +182,13 @@ export default function RootLayout({
       dir="ltr"
       className="dark"
       data-app-ready=""
+      data-well-mode="backdrop"
       style={themeCssVars() as React.CSSProperties}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: localeBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: wellModeBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: bootBootstrap }} />
         {/* Preload the fog scene's vendored bundles so the living
             background starts downloading before hydration. */}
@@ -201,157 +206,6 @@ export default function RootLayout({
         />
       </head>
       <body className="antialiased">
-        {/* Liquid Glass physics, in two tiers (a full physics chain on
-            every one of ~70 surfaces costs far more than a frame budget
-            can afford, so the material is graded by stage size):
-
-            #liquid-lens  HERO MATERIAL (header capsule, loader): full
-              physics - chromatic dispersion (three refraction passes,
-              one per wavelength: blue bends most, real IOR curve) +
-              specular lighting from the slab's height field (the bevel
-              glints, the flat face stays clean) + additive composite.
-            #liquid-lens-lite  CARDS (every other .lg surface): one
-              refraction pass through the same map - the physical lens
-              without dispersion or lighting, at a third of the cost.
-            Tiles and chips skip the lens entirely (their element-level
-            frost is the real blur; a 40px surface shows no refraction
-            anyway) - see .tile rules in globals.css.
-
-            One packed asset drives both (public/lens-map.png, generated
-            by scripts/generate_lens_map.py): R/G encode the refraction
-            vectors of a slab with quarter-round beveled edges plus a
-            subtle convex dome; B encodes the slab's height field for
-            the lighting pass. colorInterpolationFilters must stay sRGB,
-            otherwise the map's neutral gray (128) no longer means "no
-            displacement". Engines that cannot resolve the reference
-            (Safari's backdrop-filter has no SVG filter support) drop
-            just this declaration and keep the frost on .lg itself. */}
-        <svg
-          aria-hidden="true"
-          focusable="false"
-          width="0"
-          height="0"
-          style={{ position: "absolute" }}
-        >
-          <filter
-            id="liquid-lens"
-            x="-30%"
-            y="-30%"
-            width="160%"
-            height="160%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feImage
-              href={`${basePath}/lens-map.png`}
-              x="0"
-              y="0"
-              width="100%"
-              height="100%"
-              preserveAspectRatio="none"
-              result="map"
-            />
-            {/* B -> alpha: the height field becomes the lighting input. */}
-            <feColorMatrix
-              in="map"
-              type="matrix"
-              values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 1 0 0"
-              result="height"
-            />
-            {/* One refraction per wavelength: red least, blue most. */}
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="map"
-              scale="31"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="d-r"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="map"
-              scale="37"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="d-g"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="map"
-              scale="43"
-              xChannelSelector="R"
-              yChannelSelector="G"
-              result="d-b"
-            />
-            {/* Keep only each pass's own wavelength. */}
-            <feColorMatrix
-              in="d-r"
-              type="matrix"
-              values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="c-r"
-            />
-            <feColorMatrix
-              in="d-g"
-              type="matrix"
-              values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0"
-              result="c-g"
-            />
-            <feColorMatrix
-              in="d-b"
-              type="matrix"
-              values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0"
-              result="c-b"
-            />
-            {/* Recombine the dispersed spectrum. */}
-            <feBlend in="c-r" in2="c-g" mode="screen" result="rg" />
-            <feBlend in="rg" in2="c-b" mode="screen" result="refracted" />
-            {/* Grazing light from the top-start: the bevel glints. */}
-            <feSpecularLighting
-              in="height"
-              surfaceScale="7"
-              specularConstant="1.3"
-              specularExponent="14"
-              lightingColor="#ffffff"
-              result="spec"
-            >
-              <feDistantLight azimuth="235" elevation="18" />
-            </feSpecularLighting>
-            <feComposite
-              in="refracted"
-              in2="spec"
-              operator="arithmetic"
-              k1="0"
-              k2="1"
-              k3="0.9"
-              k4="0"
-            />
-          </filter>
-          {/* The card tier: same refraction physics, single pass. */}
-          <filter
-            id="liquid-lens-lite"
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
-            colorInterpolationFilters="sRGB"
-          >
-            <feImage
-              href={`${basePath}/lens-map.png`}
-              x="0"
-              y="0"
-              width="100%"
-              height="100%"
-              preserveAspectRatio="none"
-              result="map"
-            />
-            <feDisplacementMap
-              in="SourceGraphic"
-              in2="map"
-              scale="32"
-              xChannelSelector="R"
-              yChannelSelector="G"
-            />
-          </filter>
-        </svg>
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"

@@ -44,6 +44,13 @@ const en = {
     themeDark: "Dark",
     themeSystem: "System",
   },
+  wellMode: {
+    label: "Well",
+    backdrop: "Backdrop",
+    side: "Side",
+    hidden: "Off",
+    switchTitle: "Switch wellbore view (Backdrop / Side / Off)",
+  },
   hud: {
     top: "Back to top",
   },
@@ -322,6 +329,13 @@ const ar: Dictionary = {
     themeLight: "فاتح",
     themeDark: "داكن",
     themeSystem: "النظام",
+  },
+  wellMode: {
+    label: "البئر",
+    backdrop: "خلفية",
+    side: "جانبي",
+    hidden: "إخفاء",
+    switchTitle: "تبديل عرض البئر (خلفية / جانبي / إخفاء)",
   },
   hud: {
     top: "العودة إلى الأعلى",

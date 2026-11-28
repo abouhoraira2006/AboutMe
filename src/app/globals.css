@@ -303,27 +303,20 @@ html[lang="ar"] .leading-tight {
 }
 
 /* ------------------------------------------------------------------ *
- * Liquid Glass material, in tiers (see layout.tsx for the physics).
+ * Liquid Glass material.
  *
  * The stack on every glass surface:
  *   element  frosted tint + backdrop blur/saturation + anisotropic rim
  *            (top rim brightest, glass catches light from above)
- *   ::after  specular sheen sweeping from the top-start corner AND the
- *            edge lensing: an SVG displacement filter bends the backdrop
- *            around the panel boundary (refraction), the trait blur
- *            alone cannot fake. Cards use #liquid-lens-lite (one pass);
- *            .lens-full hero surfaces (header, loader) use the full
- *            chain (#liquid-lens: dispersion + specular); tiles and
- *            chips deliberately skip the lens (invisible at their size,
- *            real raster cost per living-fog frame).
+ *   ::after  specular sheen sweeping from the top-start corner.
  *   ::before pointer-tracked internal illumination.
  * Both pseudo-elements sit at z-index -1 under the content, so text is
  * never part of their backdrop and stays crisp. Critically, nothing
  * ever animates `filter` on a glass surface: a filter would make the
  * element its own backdrop root and silently switch the material off,
  * so panels would appear flat and only turn glassy afterwards. Panels
- * enter view with the material already live, wearing a violet fog
- * halo (box-shadow) that dissipates as they settle.
+ * enter view with the material already live, wearing a fog halo
+ * (box-shadow) that dissipates as they settle.
  * ------------------------------------------------------------------ */
 .lg {
   position: relative;
@@ -335,15 +328,6 @@ html[lang="ar"] .leading-tight {
   backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
 }
 
-/* The sheen layer also carries the edge lensing, permanently: light
-   bends around the panel boundary from the first visible frame, not
-   only under the pointer. Cards refract through the lite lens
-   (#liquid-lens-lite, one displacement pass); hero surfaces wearing
-   .lens-full (the header capsule, the loader capsule) get the full
-   physics chain (#liquid-lens: chromatic dispersion + specular).
-   Chromium resolves the SVG references; every other engine treats the
-   unresolvable reference as invalid and drops just this declaration,
-   keeping the blur on the element itself. */
 .lg::after {
   content: "";
   position: absolute;
@@ -357,33 +341,6 @@ html[lang="ar"] .leading-tight {
     rgb(255 255 255 / var(--sheen-2)) 30%,
     transparent 58%
   );
-  -webkit-backdrop-filter: url(#liquid-lens-lite);
-  backdrop-filter: url(#liquid-lens-lite);
-}
-
-/* The hero material: full dispersion + specular, reserved for the few
-   always-seen surfaces that can afford it (see the perf note in
-   layout.tsx - the full chain costs ~4x one pass, and there are ~70
-   glass surfaces on the page). */
-.lens-full::after {
-  -webkit-backdrop-filter: url(#liquid-lens);
-  backdrop-filter: url(#liquid-lens);
-}
-
-/* Tiles and chips skip the lens entirely: at 36-44px a displacement
-   band is a handful of invisible pixels, but each SVG filter in a
-   backdrop costs real raster time on every living-fog frame - dozens
-   of them were costing more than every big card combined. Their
-   element-level frost (the real blur) and this sheen stay. Skills
-   labels are plain text (no ::after, no glass at all). */
-.tile.lg::after {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-}
-
-.rounded-full.lg:not(.lens-full)::after {
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 
 /* Pointer-tracked internal illumination: a soft glow that follows the
@@ -460,7 +417,7 @@ html[lang="ar"] .leading-tight {
 }
 
 /* Honors the OS "reduce transparency" setting: opaque obsidian surfaces,
-   no fog scene, no lens. */
+   no fog scene. */
 @media (prefers-reduced-transparency: reduce) {
   .lg,
   .dark .lg {
@@ -468,13 +425,18 @@ html[lang="ar"] .leading-tight {
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  .lg::after,
-  .lens-full::after {
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
   .backdrop {
     display: none;
+  }
+}
+
+/* Responsive wellbore side-corridor shift driven by html[data-well-mode="side"]. */
+@media (width >= 80rem) {
+  html[data-well-mode="side"] .well-content-shift {
+    padding-inline-start: 280px;
+  }
+  html[data-well-mode="side"] .well-header-shift {
+    padding-inline-start: 296px;
   }
 }
 
