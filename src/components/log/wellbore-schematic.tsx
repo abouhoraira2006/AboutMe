@@ -136,10 +136,7 @@ export function WellboreSchematic({
   const zone4 = activeIndex === 4;
 
   return (
-    <div
-      className="relative h-full w-full overflow-hidden select-none"
-      aria-hidden="true"
-    >
+    <div className="relative h-full w-full overflow-hidden select-none">
       {/* Scoped reduced-motion-safe upward hydrocarbon flow animation */}
       <style>{`
         @keyframes wbFlowRise {
@@ -167,7 +164,10 @@ export function WellboreSchematic({
       {/* ====================================================================
           1. WELLBORE COLUMN (w-[112px] at start-0.5, axis at x = 56)
          ==================================================================== */}
-      <div className="absolute inset-y-0 start-0.5 w-[112px]">
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 start-0.5 w-[112px]"
+      >
         {/* Continuous Vertical Backbone SVG (0% -> 100%) */}
         <svg
           viewBox="0 0 112 1000"
@@ -847,7 +847,10 @@ export function WellboreSchematic({
       {/* ====================================================================
           4. COMPACT ENGINEERING LABELS (start-[114px] end-1.5, zero overlap)
          ==================================================================== */}
-      <div className="pointer-events-none absolute inset-y-0 start-[114px] end-1.5">
+      <div
+        aria-hidden={!onSelectStation || undefined}
+        className="pointer-events-none absolute inset-y-0 start-[114px] end-1.5"
+      >
         {labelItems.map((item) => {
           const isActive = item.stationIndex === activeIndex;
           const toneClass =
