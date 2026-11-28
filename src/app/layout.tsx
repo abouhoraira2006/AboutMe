@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
 import { AppLoader } from "@/components/site/app-loader";
 import { LocaleProvider } from "@/components/site/providers";
+import { ACTIVE_THEME, themeCssVars } from "@/config/theme";
 
 /* Self-hosted fonts. The families are registered by these stylesheets and
    wired into the font chains in globals.css, so the site carries its own
@@ -105,7 +106,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#07090d",
+  themeColor: ACTIVE_THEME.background,
 };
 
 /* Runs before first paint: adopts the stored or browser locale so the
@@ -185,7 +186,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" dir="ltr" className="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      dir="ltr"
+      className="dark"
+      style={themeCssVars() as React.CSSProperties}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: localeBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: bootBootstrap }} />
