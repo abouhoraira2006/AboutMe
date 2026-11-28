@@ -3,24 +3,23 @@
  * CENTRALIZED DARK-ONLY THEME SYSTEM — نظام الألوان الموحد (الوضع الداكن فقط)
  * ============================================================================
  *
- * [EN] How to customize the entire site's palette in seconds:
- *   1. Switch `ACTIVE_THEME_PRESET` below to any preset key in `THEME_PRESETS`
+ * [EN] Single source of truth for the entire site's visual palette:
+ *   1. Change `ACTIVE_THEME_PRESET` below to any preset in `THEME_PRESETS`
  *      (`"obsidian-petrol"`, `"seismic-copper"`, or `"blueprint-gold"`), OR
- *      adjust any hex / Vanta fog integer inside a preset.
- *   2. Mirror the active hex tokens at the top of `src/app/globals.css`
- *      (`:root, .dark`) so static CSS & Tailwind v4 utilities stay in sync
- *      without touching a single layout or component file.
- *   3. `Backdrop` (`src/components/site/backdrop.tsx`) reads `ACTIVE_THEME.fog`
- *      directly for the live WebGL Vanta.FOG scene.
+ *      edit any hex / Vanta fog integer directly inside a preset.
+ *   2. Doing so updates BOTH the full CSS palette (injected onto `<html>` via
+ *      `themeCssVars()` in `src/app/layout.tsx`) AND the live WebGL Vanta.FOG
+ *      scene (`ACTIVE_THEME.fog` in `src/components/site/backdrop.tsx`)
+ *      automatically—without touching layout or mirroring hexes elsewhere.
  *
- * [AR] كيفية تغيير ألوان الموقع بالكامل بسهولة بدون تعديل التخطيط (Layout):
+ * [AR] المصدر الوحيد المعتمد لألوان الموقع بالكامل:
  *   1. غيّر قيمة `ACTIVE_THEME_PRESET` أدناه إلى أي نمط جاهز داخل `THEME_PRESETS`
  *      (`"obsidian-petrol"` أو `"seismic-copper"` أو `"blueprint-gold"`),
- *      أو عدّل قيم الألوان (Hex) وألوان الضباب ثلاثي الأبعاد (fog) مباشرة.
- *   2. حدّث المتغيرات المقابلة في أعلى ملف `src/app/globals.css` داخل
- *      `:root, .dark` لتحديث كامل الواجهة والبطاقات والخطوط فوراً.
- *   3. الخلفية الحية (`src/components/site/backdrop.tsx`) تقرأ `ACTIVE_THEME.fog`
- *      تلقائياً لضبط ألوان ضباب WebGL.
+ *      أو عدّل أي لون (Hex) أو قيمة ضباب (`fog`) داخل النمط مباشرة.
+ *   2. هذا التغيير يحدّث تلقائياً كلاً من متغيرات CSS الكاملة للموقع (عبر
+ *      `themeCssVars()` في `src/app/layout.tsx`) وخلفية الضباب الحية WebGL
+ *      (`ACTIVE_THEME.fog` في `src/components/site/backdrop.tsx`) دون الحاجة
+ *      لتعديل التخطيط أو نسخ الألوان يدوياً.
  * ============================================================================
  */
 
@@ -132,3 +131,117 @@ export const THEME_PRESETS: Record<ThemePresetId, ThemePreset> = {
 };
 
 export const ACTIVE_THEME: ThemePreset = THEME_PRESETS[ACTIVE_THEME_PRESET];
+
+/** Converts a `#RGB` or `#RRGGBB` hex string into space-separated RGB channels (`"R G B"`). */
+function hexToRgbTriplet(hex: string): string {
+  const clean = hex.trim().replace(/^#/, "");
+  const full =
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((ch) => ch + ch)
+          .join("")
+      : clean;
+  if (!/^[0-9a-fA-F]{6}$/.test(full)) {
+    return "245 158 11";
+  }
+  const value = Number.parseInt(full, 16);
+  return `${(value >> 16) & 255} ${(value >> 8) & 255} ${value & 255}`;
+}
+
+/** Converts a `0xRRGGBB` integer (Vanta fog color) into space-separated RGB channels. */
+function intToRgbTriplet(color: number): string {
+  return `${(color >> 16) & 255} ${(color >> 8) & 255} ${color & 255}`;
+}
+
+/**
+ * Generates the complete CSS custom-property map from `theme` so updating
+ * `ACTIVE_THEME_PRESET` or any preset hex updates the entire CSS layer automatically.
+ */
+export function themeCssVars(
+  theme: ThemePreset = ACTIVE_THEME,
+): Record<string, string> {
+  const bgRgb = hexToRgbTriplet(theme.background);
+  const surfaceRgb = hexToRgbTriplet(theme.surface);
+  const petrolRgb = hexToRgbTriplet(theme.petrol);
+  const devRgb = hexToRgbTriplet(theme.dev);
+  const cyanRgb = hexToRgbTriplet(theme.devCyan);
+  const borderRgb = hexToRgbTriplet(theme.border);
+  const midtoneRgb = intToRgbTriplet(theme.fog.midtoneColor);
+
+  return {
+    "--background": theme.background,
+    "--card": theme.surface,
+    "--popover": theme.surface,
+    "--sidebar": theme.background,
+    "--paper": theme.background,
+    "--paper-2": theme.surface,
+
+    "--foreground": theme.text,
+    "--card-foreground": theme.text,
+    "--popover-foreground": theme.text,
+    "--secondary-foreground": theme.text,
+    "--sidebar-foreground": theme.text,
+    "--sidebar-accent-foreground": theme.text,
+    "--ink": theme.text,
+
+    "--muted-foreground": theme.muted,
+    "--ink-soft": theme.muted,
+
+    "--primary": theme.petrol,
+    "--primary-foreground": theme.background,
+    "--sidebar-primary": theme.petrol,
+    "--sidebar-primary-foreground": theme.background,
+    "--sidebar-ring": theme.petrol,
+    "--brand": theme.petrol,
+    "--brand-strong": `color-mix(in oklab, ${theme.petrol} 82%, #ffffff 18%)`,
+    "--brand-foreground": theme.background,
+    "--petrol": theme.petrol,
+    "--petrol-deep": theme.petrolDeep,
+    "--dev": theme.dev,
+    "--dev-cyan": theme.devCyan,
+
+    "--ring": theme.devCyan,
+    "--accent-foreground": `color-mix(in oklab, ${theme.dev} 78%, #ffffff 22%)`,
+    "--gold": theme.petrol,
+    "--pen": theme.petrol,
+    "--pen-deep": theme.petrolDeep,
+    "--rare": theme.devCyan,
+    "--pink": theme.dev,
+
+    "--chart-1": theme.petrol,
+    "--chart-2": theme.dev,
+    "--chart-3": theme.devCyan,
+    "--chart-4": theme.petrolDeep,
+    "--chart-5": theme.text,
+
+    "--gloss-top": `color-mix(in oklab, ${theme.petrol} 82%, #ffffff 18%)`,
+    "--gloss-bottom": theme.petrolDeep,
+    "--grad-a": theme.petrol,
+    "--grad-b": `color-mix(in oklab, ${theme.petrol} 78%, #ffffff 22%)`,
+    "--grad-c": theme.dev,
+    "--grad-d": theme.devCyan,
+
+    "--brand-soft": `rgb(${petrolRgb} / 0.14)`,
+    "--petrol-soft": `rgb(${petrolRgb} / 0.14)`,
+    "--accent": `rgb(${devRgb} / 0.14)`,
+    "--dev-soft": `rgb(${devRgb} / 0.14)`,
+    "--pink-soft": `rgb(${devRgb} / 0.15)`,
+    "--gold-soft": `rgb(${petrolRgb} / 0.16)`,
+    "--rule": `rgb(${petrolRgb} / 0.22)`,
+    "--aura": `rgb(${devRgb} / 0.22)`,
+    "--glow-brand": `rgb(${petrolRgb} / 0.42)`,
+    "--fog-halo": `rgb(${petrolRgb} / 0.34)`,
+    "--fog-halo-soft": `rgb(${devRgb} / 0.22)`,
+    "--halo-rest": `rgb(${petrolRgb} / 0.32)`,
+    "--mist-glow": `rgb(${devRgb} / 0.20)`,
+    "--mist-veil": `rgb(${midtoneRgb} / 0.26)`,
+    "--mist-edge": `rgb(${bgRgb} / 0.94)`,
+    "--spot-glow": `rgb(${cyanRgb} / 0.10)`,
+    "--glass-tint": `rgb(${surfaceRgb} / 0.68)`,
+    "--glass-fog-tint": `rgb(${midtoneRgb} / 0.34)`,
+    "--border": `rgb(${borderRgb} / 0.72)`,
+    "--sidebar-border": `rgb(${borderRgb} / 0.72)`,
+    "--input": `rgb(${borderRgb} / 0.85)`,
+  };
+}
