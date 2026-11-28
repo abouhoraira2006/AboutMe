@@ -3,12 +3,12 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Cursor aura: the page's answer to the pointer. A soft violet light,
- * sized like a room lamp, trails the cursor everywhere with a dreamy
- * lerped follow. It sits above the fog scene but below every piece of
- * content, so it never washes out text: instead it glows through the
- * frosted glass panels, which blur and refract it like any other part
- * of the backdrop.
+ * Cursor aura: the page's answer to the pointer. A soft emerald/cyan
+ * & amber light, sized like a quiet glow, trails the cursor everywhere
+ * with a lerped follow. It sits above the fog scene but below every
+ * piece of content, so it never washes out text: instead it glows
+ * through the frosted obsidian glass panels, which blur and refract it
+ * like any other part of the backdrop.
  *
  * Pointer devices only (hover + fine pointer), never under reduced
  * motion, and it fades in on the first move rather than popping at the

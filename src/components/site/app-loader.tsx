@@ -211,6 +211,7 @@ export function AppLoader() {
         <div className="loader-track">
           <div className="loader-fill" style={{ scale: `${progress} 1` }} />
         </div>
+        <span className="h-px w-10 bg-gradient-to-r from-transparent via-brand/50 to-transparent" aria-hidden />
       </div>
     </div>
   );

@@ -1,17 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { ACTIVE_THEME } from "@/config/theme";
 
 /**
  * Fixed backdrop: a living Vanta.fog WebGL scene (three.js r134 +
  * vanta.fog, both vendored under /vendor so the site stays self-hosted
- * and CSP-clean) drifting behind the whole page, with the exact fog
- * recipe requested per theme:
- *
- *   dark:  highlight 0x9f0a2a, midtone 0x580a16, lowlight 0xffffff,
- *          base 0x0
- *   light: highlight 0xf0b4be, midtone 0xb2122e, lowlight 0x0,
- *          base 0xffffff
+ * and CSP-clean) drifting behind the whole page, driven by
+ * `ACTIVE_THEME.fog` from `src/config/theme.ts` (dark-only obsidian
+ * with subtle amber gold, emerald, and deep navy currents),
  *
  * with blurFactor 0.55, speed 0.90, zoom 1.10, mouse and touch controls
  * on, gyro off. The fog follows the pointer, so the background itself is
@@ -25,36 +22,13 @@ import { useEffect, useRef } from "react";
  * the canvas fades in over the gradient the instant its first frame is
  * rendered (data-fog-live), so the visitor literally watches the fog
  * come alive. No-WebGL, no-JS, and reduced-motion visitors simply keep
- * the gradient. A theme-aware scrim over both keeps text contrast, and
- * the scene re-initializes with the other palette when the theme flips
- * (observing the class next-themes writes before first paint).
+ * the gradient, and a dark scrim over both keeps text contrast sharp.
  */
 
 type VantaEffect = { destroy: () => void };
 
-/* The site's fog palettes: premium dark crimson in both appearances.
- * NOTE on the dark midtone: 0x64 is NOT "gray 100" here, THREE.Color
- * reads it as the hex #000064 (deep blue). Under the old violet
- * identity that blue midtone was invisible inside the family; against
- * a crimson highlight it MIXED into stray purple patches, so the
- * midtone is now a deep wine that keeps the whole blend red. */
-const FOG_PRESETS = {
-  dark: {
-    highlightColor: 0x9f0a2a,
-    midtoneColor: 0x580a16,
-    lowlightColor: 0xffffff,
-    baseColor: 0x0,
-  },
-  light: {
-    highlightColor: 0xf0b4be,
-    midtoneColor: 0xb2122e,
-    lowlightColor: 0x0,
-    baseColor: 0xffffff,
-  },
-} as const;
-
 /* Loads the vendored bundles once per page, three before vanta (vanta
-   expects a global THREE). Cached so a theme re-init never refetches. */
+   expects a global THREE). Cached so a re-init never refetches. */
 let scriptsPromise: Promise<void> | null = null;
 
 function loadScript(src: string) {
@@ -138,15 +112,17 @@ export function Backdrop() {
     let cancelled = false;
     let effect: VantaEffect | null = null;
     let observer: MutationObserver | null = null;
+    let activeFogKey = "";
 
     const init = () => {
       const w = window as typeof window & {
         VANTA?: { FOG?: (options: Record<string, unknown>) => VantaEffect };
       };
       if (!w.VANTA?.FOG) return;
-      const preset = document.documentElement.classList.contains("dark")
-        ? FOG_PRESETS.dark
-        : FOG_PRESETS.light;
+      const fog = ACTIVE_THEME.fog;
+      const nextKey = `${fog.highlightColor}-${fog.midtoneColor}-${fog.lowlightColor}-${fog.baseColor}`;
+      if (effect && activeFogKey === nextKey) return;
+      activeFogKey = nextKey;
       try {
         effect?.destroy();
         effect = w.VANTA.FOG({
@@ -159,7 +135,7 @@ export function Backdrop() {
           blurFactor: 0.55,
           speed: 0.9,
           zoom: 1.1,
-          ...preset,
+          ...fog,
         });
         /* Vanta draws its first frame on its own animation loop: after
            two of our frames the canvas has size AND paint, which is
@@ -181,15 +157,14 @@ export function Backdrop() {
       .then(() => {
         if (cancelled) return;
         init();
-        /* Re-init when the theme class flips; the class is written
-           before first paint by next-themes, so reading it directly is
-           reliable at init time. */
+        /* Keep document class/theme mutations observed cleanly; init()
+           no-ops unless the active fog recipe changes. */
         observer = new MutationObserver(() => {
           if (!cancelled) init();
         });
         observer.observe(document.documentElement, {
           attributes: true,
-          attributeFilter: ["class"],
+          attributeFilter: ["class", "data-theme"],
         });
       })
       .catch(() => {
