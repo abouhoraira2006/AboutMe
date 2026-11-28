@@ -32,11 +32,9 @@ export function Footer() {
   }, []);
 
   return (
-    /* The page ends in fog: the mist layers sit at the footer's bottom
-       edge (see .page-mist / .page-mist-veil in globals.css), so the
-       last pixels of the page dissolve into soft violet haze. The top
-       edge opens with a violet hairline that fades at both ends, a
-       quiet echo of the kicker ticks. */
+    /* The page ends in dark obsidian mist: the mist layers sit at the
+       footer's bottom edge (.page-mist / .page-mist-veil), while the top
+       edge opens with a subtle amber-emerald hairline that fades at both ends. */
     <footer ref={ref} className="relative isolate mt-auto">
       <div aria-hidden className="footer-hair" />
       <div aria-hidden className="page-mist" />
@@ -46,15 +44,13 @@ export function Footer() {
           py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-8
         "
       >
-        <p className="text-[13px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
+        <p className="font-mono text-[12px] font-medium uppercase tracking-[0.18em] text-amber-400/80">
           {t.footer.thanks}
         </p>
         <div className="flex w-full flex-col items-center gap-3 text-center sm:flex-row sm:justify-between">
-          <p className="text-sm text-foreground/80">
+          <p className="text-sm text-foreground/85">
             © {new Date().getFullYear()} {t.name}. {t.footer.rights}
           </p>
-          {/* Credits sit one tier below the copyright line (smaller,
-              dimmer, but still clear over the page-end mist). */}
           <p className="text-[12px] text-muted-foreground">{t.footer.built}</p>
         </div>
       </div>

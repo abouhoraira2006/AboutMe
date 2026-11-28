@@ -7,12 +7,12 @@ import { useLocale } from "./providers";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
-/* One system color per highlight, like rows in iOS Settings, drawn from
-   the fog palette: violet, lilac, magenta. */
+/* Harmonized obsidian-petrol-dev tile accents: petroleum amber, app-dev
+   emerald/cyan, and slate. */
 const HIGHLIGHT_TILES = [
-  { Icon: GraduationCap, tile: "tile-wine" },
-  { Icon: Layers, tile: "tile-rose" },
-  { Icon: Sparkles, tile: "tile-crimson" },
+  { Icon: GraduationCap, tile: "tile-petrol" },
+  { Icon: Layers, tile: "tile-dev" },
+  { Icon: Sparkles, tile: "tile-slate" },
 ];
 
 export function About() {
@@ -28,27 +28,35 @@ export function About() {
           index={1}
         />
 
-        <div className="grid gap-10 md:grid-cols-[1.55fr_1fr] md:gap-14">
-          <div className="space-y-5 text-base leading-relaxed sm:text-lg">
-            <p>
-              <BlurText text={t.about.p1} delay={26} />
-            </p>
-            <p className="text-muted-foreground">
-              <BlurText text={t.about.p2} delay={26} offset={160} />
-            </p>
+        <div className="grid items-start gap-8 md:grid-cols-[1.45fr_1fr] md:gap-12">
+          <div className="lg rounded-[24px] border border-white/10 p-6 sm:p-8">
+            <div className="space-y-5 text-base leading-relaxed text-foreground/95 sm:text-[17px]">
+              <p>
+                <BlurText text={t.about.p1} delay={26} />
+              </p>
+              <p className="text-muted-foreground">
+                <BlurText text={t.about.p2} delay={26} offset={160} />
+              </p>
+            </div>
           </div>
 
           <Reveal delay={150}>
             <aside
               onMouseMove={tiltGlass}
               onMouseLeave={untiltGlass}
-              className="lg tilt press rounded-[24px] p-5 sm:p-6"
+              className="lg tilt press rounded-[24px] border border-white/10 p-5 transition-colors duration-300 hover:border-amber-500/30 sm:p-6"
             >
               <div className="flex items-center justify-between gap-3 border-b border-border/70 pb-4">
                 <h3 className="flex items-center gap-2 text-[15px] font-semibold">
-                  <Sparkles className="size-4 text-brand" aria-hidden />
+                  <Sparkles className="size-4 text-gold" aria-hidden />
                   {t.about.highlightsTitle}
                 </h3>
+                <span
+                  aria-hidden="true"
+                  className="tnum rounded-full border border-amber-500/25 bg-gold-soft px-2 py-0.5 font-mono text-[10px] font-medium text-gold"
+                >
+                  {String(t.about.highlights.length).padStart(2, "0")}
+                </span>
               </div>
               <ul className="mt-1">
                 {t.about.highlights.map((highlight, index) => {
@@ -67,7 +75,9 @@ export function About() {
                       >
                         <Icon className="size-4" />
                       </span>
-                      <p className="pt-1.5 text-sm leading-relaxed">{highlight}</p>
+                      <p className="pt-1 text-sm leading-relaxed text-foreground/90">
+                        {highlight}
+                      </p>
                     </li>
                   );
                 })}

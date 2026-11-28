@@ -1,5 +1,6 @@
 "use client";
 
+import { CurveTrace } from "@/components/log/curve-trace";
 import { BlurText } from "@/components/ui/blur-text";
 import { Reveal } from "./reveal";
 
@@ -12,27 +13,54 @@ type SectionHeadingProps = {
   index?: number;
 };
 
-/** Shared section opener in the Apple mold: a small violet eyebrow
- *  (hairline ticks, an optional tabular index), then a large bold title
- *  on a fluid clamp scale, then an optional lead sentence. Everything
- *  shares the page's single centered axis for one tidy rhythm. The
- *  title and lead materialize word by word out of a blur (BlurText),
- *  staggered behind the block's rise. */
-export function SectionHeading({ headingId, kicker, title, sub, index }: SectionHeadingProps) {
+/**
+ * Shared section opener: pairs a subtle well-log index badge and horizontal
+ * CurveTrace accent (on sm+ screens) with the centered kicker, bold display
+ * title, and optional lead sentence.
+ */
+export function SectionHeading({
+  headingId,
+  kicker,
+  title,
+  sub,
+  index,
+}: SectionHeadingProps) {
   return (
     <Reveal className="mb-10 text-center sm:mb-14">
-      <p className="kicker">
+      <div className="inline-flex flex-col items-center gap-2.5">
         {index ? (
-          <span className="tnum opacity-60">{String(index).padStart(2, "0")}</span>
+          <div
+            aria-hidden="true"
+            className="inline-flex items-center gap-2 rounded-full border border-amber-500/25 bg-amber-500/[0.08] px-3 py-0.5 font-mono text-[11px] font-medium tracking-[0.14em] text-amber-400"
+          >
+            <span className="size-1.5 rounded-full bg-amber-400" />
+            <span className="tnum">LOG-{String(index).padStart(2, "0")}</span>
+            <span className="hidden h-3.5 w-9 items-center justify-center overflow-hidden sm:inline-flex">
+              <CurveTrace
+                variant={index}
+                width={14}
+                height={36}
+                className="-rotate-90 text-amber-400/80"
+              />
+            </span>
+          </div>
         ) : null}
-        {kicker}
-      </p>
+
+        <p className="kicker">
+          {index ? (
+            <span className="tnum opacity-65">{String(index).padStart(2, "0")}</span>
+          ) : null}
+          {kicker}
+        </p>
+      </div>
+
       <h2
         id={headingId}
         className="mt-4 text-balance font-display text-[clamp(2.1rem,4.6vw,3.1rem)] font-bold leading-[1.12] tracking-[-0.022em]"
       >
         <BlurText text={title} delay={70} />
       </h2>
+
       {sub ? (
         <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
           <BlurText text={sub} delay={26} />

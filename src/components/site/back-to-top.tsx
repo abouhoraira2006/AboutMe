@@ -78,7 +78,7 @@ export function BackToTop() {
         asChild
         size="icon"
         aria-label={t.hud.top}
-        className="lg press hud-pop relative size-11 rounded-full text-foreground/85 hover:text-brand"
+        className="lg press hud-pop relative size-11 rounded-full border border-white/15 text-foreground/85 hover:border-amber-500/40 hover:text-gold"
       >
         <a href="#top">
           <svg

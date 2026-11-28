@@ -1,9 +1,15 @@
 "use client";
 
-import { FacebookIcon, GithubIcon, InstagramIcon, LinkedinIcon } from "./icons";
+import { ArrowUpRight } from "lucide-react";
 import { BlurText } from "@/components/ui/blur-text";
-import { DiscordIcon } from "./icons";
 import { magnetPull, magnetRelease, tiltGlass, untiltGlass } from "./glass";
+import {
+  DiscordIcon,
+  FacebookIcon,
+  GithubIcon,
+  InstagramIcon,
+  LinkedinIcon,
+} from "./icons";
 import { useLocale } from "./providers";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
@@ -29,8 +35,7 @@ export function ChannelIcon({ icon, className }: { icon: string; className?: str
 }
 
 /* Each social channel wears its TRUE brand color: GitHub near-black,
-   LinkedIn blue, the Instagram gradient, Facebook blue, Discord blurple.
-   Recognizable marks belong in their own livery. */
+   LinkedIn blue, the Instagram gradient, Facebook blue, Discord blurple. */
 const CHANNEL_TILES: Record<string, string> = {
   github: "tile-github",
   linkedin: "tile-linkedin",
@@ -62,8 +67,12 @@ export function Contact() {
           <div
             onMouseMove={tiltGlass}
             onMouseLeave={untiltGlass}
-            className="lg tilt press relative rounded-[28px] p-6 text-center sm:p-8"
+            className="lg tilt press relative overflow-hidden rounded-[28px] border border-white/10 p-6 text-center transition-colors duration-300 hover:border-amber-500/30 sm:p-10"
           >
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-x-1/4 -top-24 h-44 rounded-full bg-amber-500/10 blur-3xl"
+            />
             <div className="relative mx-auto max-w-xl">
               <h3 className="text-balance font-display text-3xl font-bold tracking-tight sm:text-4xl">
                 <BlurText text={t.contact.heading} delay={60} />
@@ -73,7 +82,7 @@ export function Contact() {
               </p>
               <div className="mt-8">
                 <a
-                  href="https://www.linkedin.com/in/abou-horaira-75bb93377"
+                  href="https://www.linkedin.com/in/hammi-abou-houraira/"
                   target="_blank"
                   rel="noopener noreferrer"
                   onMouseMove={(e) => magnetPull(e, 8)}
@@ -89,19 +98,11 @@ export function Contact() {
         </Reveal>
 
         <Reveal delay={120}>
-          {/* Channels lead: bracketed by short fading hairlines (the
-              kicker's vocabulary, one size down) instead of a leading
-              dot; symmetric in both directions, so RTL mirrors cleanly. */}
           <p className="mb-5 mt-14 flex items-center justify-center gap-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             <span aria-hidden className="channels-tick" />
             {t.contact.channelsTitle}
             <span aria-hidden className="channels-tick channels-tick-end" />
           </p>
-          {/* NO dim-siblings here: the dim works through opacity, and an
-              opacity below 1 on a .lg card switches its frosted
-              backdrop-filter off and on mid-transition - exactly the
-              "blur disappears then comes back" flicker. The cards' own
-              glass must stay untouched by every interaction. */}
           <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {t.contact.channels.map((channel, index) => (
               <li key={`${channel.href}-${index}`}>
@@ -111,7 +112,7 @@ export function Contact() {
                   rel="noopener noreferrer"
                   onMouseMove={tiltGlass}
                   onMouseLeave={untiltGlass}
-                  className="lg tilt press lift group flex items-center gap-3.5 rounded-[20px] px-5 py-4"
+                  className="lg tilt press lift group flex items-center gap-3.5 rounded-[20px] border border-white/10 px-5 py-4 transition-colors duration-300 hover:border-brand/35"
                 >
                   <span
                     aria-hidden
@@ -119,15 +120,19 @@ export function Contact() {
                   >
                     <ChannelIcon icon={channel.icon} className="size-4" />
                   </span>
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     <span className="block text-sm font-semibold">
                       {channel.name}
                       <span className="sr-only"> (opens in a new tab)</span>
                     </span>
-                    <span className="mt-0.5 block truncate text-[13px] text-muted-foreground">
+                    <span className="mt-0.5 block truncate font-mono text-[12.5px] text-muted-foreground">
                       {channel.handle}
                     </span>
                   </span>
+                  <ArrowUpRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-muted-foreground/60 transition-all duration-300 group-hover:text-brand rtl:-scale-x-100"
+                  />
                 </a>
               </li>
             ))}

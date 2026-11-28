@@ -8,9 +8,16 @@ import { useLocale } from "./providers";
 import { Reveal } from "./reveal";
 import { SectionHeading } from "./section-heading";
 
-/* Letter tiles stand in for app icons: one glossy fog color per
-   project, rotating through violet, pink, slate, lilac, magenta. */
-const PROJECT_TILES = ["tile-wine", "tile-blush", "tile-slate", "tile-rose", "tile-crimson"];
+/* Letter tiles stand in for app icons: alternating app-dev emerald/cyan,
+   petroleum amber gold, and obsidian slate. */
+const PROJECT_TILES = ["tile-dev", "tile-petrol", "tile-slate", "tile-dev", "tile-petrol"];
+
+function splitTags(tags: string): string[] {
+  return tags
+    .split("/")
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
 
 export function Projects() {
   const { t } = useLocale();
@@ -33,53 +40,53 @@ export function Projects() {
         />
 
         {featured ? (
-          <Reveal className="mb-4">
+          <Reveal className="mb-5">
             <a
               href={featured.href}
               target="_blank"
               rel="noopener noreferrer"
               onMouseMove={tiltGlass}
               onMouseLeave={untiltGlass}
-              className="lg tilt press lift group relative block overflow-hidden rounded-[32px] p-6 sm:p-8"
+              className="lg tilt press lift group relative block overflow-hidden rounded-[28px] border border-amber-500/20 p-6 transition-colors duration-300 hover:border-amber-400/45 sm:rounded-[32px] sm:p-8"
             >
-              {/* A quiet pink wash over the store corner: the Play
-                  badge's color as light, not as another layer. It is a
-                  decorative child (never the glass itself), so the
-                  card's material stays untouched. */}
+              {/* Warm amber-gold ambient corner wash for the flagship Play release */}
               <span
                 aria-hidden
-                className="pointer-events-none absolute -end-16 -top-20 size-64 rounded-full bg-pink-soft/35 blur-3xl dark:bg-pink-soft/20"
+                className="pointer-events-none absolute -end-16 -top-20 size-64 rounded-full bg-amber-500/15 blur-3xl"
               />
               <div className="relative flex items-start justify-between gap-6">
-                {/* The app's real icon, App Store style: a soft-cornered
-                    square (the iOS squircle ratio) leading the card, in
-                    a hairline frame with a resting shadow. It swells
-                    a touch on hover, like a tile waking up. */}
                 <img
                   src={fastyIcon.src}
                   alt=""
-                  className="hidden size-20 shrink-0 rounded-[22px] object-cover shadow-[0_18px_36px_-16px_rgb(0_0_0/0.4)] ring-1 ring-black/10 transition-transform duration-300 ease-out group-hover:scale-[1.04] sm:block dark:ring-white/15"
+                  className="hidden size-20 shrink-0 rounded-[22px] object-cover shadow-[0_18px_36px_-16px_rgb(0_0_0/0.6)] ring-1 ring-white/15 transition-transform duration-300 ease-out group-hover:scale-[1.04] sm:block"
                 />
 
                 <div className="min-w-0 flex-1">
-                  <span className="soft-tint soft-tint-pink inline-flex items-center gap-1.5 rounded-full bg-pink-soft px-2.5 py-1 text-[11px] font-semibold text-pink">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-gold-soft px-3 py-1 text-[11px] font-semibold text-gold">
                     <Play className="size-3 fill-current" aria-hidden />
                     {t.projects.storePlay}
                   </span>
                   <h3 className="mt-4 font-display text-2xl font-bold tracking-tight sm:text-3xl">
                     <BlurText text={featured.name} delay={80} offset={140} />
                   </h3>
-                  <p className="mt-3 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+                  <p className="mt-2.5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
                     <BlurText text={featured.desc} delay={20} offset={240} />
                   </p>
-                  <p className="mt-4 text-sm text-muted-foreground">
-                    {featured.tags}
-                  </p>
+                  <ul className="mt-4 flex flex-wrap gap-2">
+                    {splitTags(featured.tags).map((tag) => (
+                      <li
+                        key={tag}
+                        className="rounded-full border border-white/10 bg-white/[0.05] px-2.5 py-0.5 font-mono text-xs text-muted-foreground"
+                      >
+                        {tag}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
 
                 <span
                   aria-hidden
-                  className="soft-tint soft-tint-neutral flex size-12 shrink-0 items-center justify-center rounded-full bg-black/[0.05] text-muted-foreground transition-all duration-300 group-hover:bg-pink group-hover:text-white group-hover:shadow-[0_10px_24px_-8px_rgb(255_45_85_/_0.45)] sm:flex rtl:group-hover:-translate-x-1"
+                  className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-muted-foreground transition-all duration-300 group-hover:border-amber-400/50 group-hover:bg-amber-500 group-hover:text-slate-950 group-hover:shadow-[0_10px_24px_-8px_rgba(245,158,11,0.55)] sm:size-12 rtl:group-hover:-translate-x-1"
                 >
                   <ArrowUpRight className="size-5 rtl:-scale-x-100" />
                 </span>
@@ -89,16 +96,19 @@ export function Projects() {
         ) : null}
 
         <Reveal>
-          <ul className="lg rounded-[28px] p-2 sm:p-3">
+          <ul className="lg rounded-[28px] border border-white/10 p-2 sm:p-3">
             {rest.map((project, index) => (
-              <li key={project.name}>
+              <li
+                key={project.name}
+                className="border-b border-white/[0.06] last:border-b-0"
+              >
                 <a
                   href={project.href}
                   target="_blank"
                   rel="noopener noreferrer"
                   onMouseMove={tiltGlass}
                   onMouseLeave={untiltGlass}
-                  className="row-spot tilt press group flex items-center gap-4 rounded-[20px] px-4 py-5 transition-colors duration-200 hover:bg-brand-soft/60 sm:gap-6 sm:px-5"
+                  className="row-spot tilt press group flex items-center gap-4 rounded-[20px] border border-transparent px-4 py-5 transition-all duration-200 hover:border-emerald-500/25 hover:bg-brand-soft/35 sm:gap-6 sm:px-5"
                 >
                   <span
                     aria-hidden
@@ -113,28 +123,35 @@ export function Projects() {
                         {project.name}
                       </span>
                       {project.store === "play" ? (
-                        <span className="soft-tint soft-tint-pink inline-flex items-center gap-1.5 rounded-full bg-pink-soft px-2.5 py-1 text-[11px] font-semibold text-pink">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-gold-soft px-2.5 py-0.5 text-[11px] font-semibold text-gold">
                           <Play className="size-3 fill-current" aria-hidden />
                           {t.projects.storePlay}
                         </span>
                       ) : (
-                        <span className="soft-tint inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand">
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/25 bg-brand-soft px-2.5 py-0.5 text-[11px] font-semibold text-brand">
                           <CodeXml className="size-3" aria-hidden />
                           {t.projects.storeCode}
                         </span>
                       )}
                     </span>
-                    <span className="mt-1 block text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                    <span className="mt-1.5 block text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
                       {project.desc}
                     </span>
-                    <span className="mt-1.5 block text-sm text-muted-foreground">
-                      {project.tags}
+                    <span className="mt-2.5 flex flex-wrap gap-1.5">
+                      {splitTags(project.tags).map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-md border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
+                        >
+                          {tag}
+                        </span>
+                      ))}
                     </span>
                   </span>
 
                   <span
                     aria-hidden
-                    className="soft-tint soft-tint-neutral flex size-10 shrink-0 items-center justify-center rounded-full bg-black/[0.05] text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:bg-brand group-hover:text-white group-hover:shadow-[0_10px_24px_-8px_var(--glow-brand)] rtl:group-hover:-translate-x-0.5"
+                    className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.06] text-muted-foreground transition-all duration-300 group-hover:-translate-y-0.5 group-hover:border-brand/50 group-hover:bg-brand group-hover:text-slate-950 group-hover:shadow-[0_10px_24px_-8px_var(--glow-brand)] rtl:group-hover:-translate-x-0.5"
                   >
                     <ArrowUpRight className="size-4 rtl:-scale-x-100" />
                   </span>

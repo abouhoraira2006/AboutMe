@@ -40,11 +40,19 @@ export const metadata: Metadata = {
     "Hammi Abou Houraira",
     "app developer",
     "app designer",
+    "React Native",
     "React Native developer",
     "Google Play developer",
-    "Python developer",
-    "Django developer",
+    "Python",
+    "Django",
+    "REST APIs",
+    "Petroleum Engineering",
+    "Linux",
+    "AI",
     "mobile app developer",
+    "full-stack developer",
+    "KivyMD",
+    "Qt5",
     "portfolio",
   ],
   category: "technology",
@@ -97,10 +105,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f2f2f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
-  ],
+  themeColor: "#07090d",
 };
 
 /* Runs before first paint: adopts the stored or browser locale so the
@@ -139,15 +144,18 @@ const personJsonLd = JSON.stringify({
     "Python",
     "Django",
     "REST APIs",
-    "App design",
+    "Petroleum Engineering",
+    "Linux",
+    "AI",
+    "App Design",
     "KivyMD",
     "Qt5",
-    "Linux",
+    "Android",
   ],
   sameAs: [
     "https://github.com/hammi2",
     "https://github.com/abouhoraira2006",
-    "https://www.linkedin.com/in/abou-horaira-75bb93377",
+    "https://www.linkedin.com/in/hammi-abou-houraira/",
     "https://www.instagram.com/x_abou_hou_raira",
     "https://www.facebook.com/abouhoraira.hammi",
   ],
@@ -177,7 +185,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" dir="ltr" suppressHydrationWarning>
+    <html lang="en" dir="ltr" className="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: localeBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: bootBootstrap }} />
@@ -350,7 +358,13 @@ export default function RootLayout({
             />
           </filter>
         </svg>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="dark"
+          forcedTheme="dark"
+          enableSystem={false}
+          disableTransitionOnChange
+        >
           <LocaleProvider>
             <AppLoader />
             {children}

@@ -1,3 +1,4 @@
+import { DepthRuler } from "@/components/log/depth-ruler";
 import { About } from "@/components/site/about";
 import { BackToTop } from "@/components/site/back-to-top";
 import { Backdrop } from "@/components/site/backdrop";
@@ -31,6 +32,7 @@ export default function Home() {
           on a clean stage with no overlap. */}
       <div className="site-shell flex min-h-screen flex-col">
         <SkipLink />
+        <DepthRuler totalDepth={800} />
         <Header />
         <main id="main" className="flex-1">
           <Hero />
