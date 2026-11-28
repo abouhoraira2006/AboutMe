@@ -1,5 +1,6 @@
 import { DepthRuler } from "@/components/log/depth-ruler";
 import { WellboreBackdrop } from "@/components/log/wellbore-backdrop";
+import { WellboreStrip } from "@/components/log/wellbore-strip";
 import { About } from "@/components/site/about";
 import { BackToTop } from "@/components/site/back-to-top";
 import { Backdrop } from "@/components/site/backdrop";
@@ -41,9 +42,13 @@ export default function Home() {
         <div className="well-content-shift relative z-10 flex flex-1 flex-col transition-[padding] duration-300">
           <main id="main" className="relative z-10 flex-1 space-y-6 pb-8 sm:space-y-10 sm:pb-14">
             <Hero />
+            <WellboreStrip zone="upper" />
             <About />
+            <WellboreStrip zone="mid-upper" />
             <Projects />
+            <WellboreStrip zone="mid-lower" />
             <Skills />
+            <WellboreStrip zone="lower" />
             <Contact />
           </main>
           <div className="mt-auto pt-6 sm:pt-10">

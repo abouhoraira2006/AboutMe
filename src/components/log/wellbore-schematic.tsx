@@ -88,6 +88,7 @@ type LabelItem = {
   id: string;
   text: string;
   topPct: number;
+  topPx?: number;
   stationIndex: number;
   tone: "amber" | "cyan" | "emerald" | "slate";
 };
@@ -123,19 +124,19 @@ export function WellboreSchematic({
   const boreId = `wb-bore-${rawUid}`;
 
   const labelItems: LabelItem[] = [
-    { id: "xmas", text: l.xmasTree, topPct: 3.2, stationIndex: 0, tone: "emerald" },
-    { id: "wellhead", text: l.wellhead, topPct: 10.0, stationIndex: 0, tone: "cyan" },
-    { id: "surf-csg", text: l.surfaceCasing, topPct: 17.5, stationIndex: 1, tone: "slate" },
-    { id: "scssv", text: l.scssv, topPct: 24.5, stationIndex: 1, tone: "emerald" },
-    { id: "tubing", text: l.tubing, topPct: 32.5, stationIndex: 1, tone: "cyan" },
-    { id: "spm", text: l.spm, topPct: 42.0, stationIndex: 2, tone: "cyan" },
-    { id: "ssd", text: l.ssd, topPct: 54.0, stationIndex: 2, tone: "emerald" },
-    { id: "prod-csg", text: l.prodCasing, topPct: 61.0, stationIndex: 3, tone: "slate" },
-    { id: "packer", text: l.packer, topPct: 68.0, stationIndex: 3, tone: "amber" },
-    { id: "hanger", text: l.linerHanger, topPct: 73.8, stationIndex: 3, tone: "amber" },
-    { id: "liner", text: l.liner, topPct: 79.8, stationIndex: 4, tone: "amber" },
-    { id: "perf", text: l.perforated, topPct: 87.5, stationIndex: 4, tone: "amber" },
-    { id: "res", text: l.reservoir, topPct: 95.5, stationIndex: 4, tone: "amber" },
+    { id: "xmas", text: isBackdrop ? "X-mas Tree" : l.xmasTree, topPct: 3.2, topPx: 28, stationIndex: 0, tone: "emerald" },
+    { id: "wellhead", text: isBackdrop ? "Wellhead" : l.wellhead, topPct: 10.0, topPx: 82, stationIndex: 0, tone: "cyan" },
+    { id: "surf-csg", text: isBackdrop ? '13-3/8" Csg' : l.surfaceCasing, topPct: 17.5, stationIndex: 1, tone: "slate" },
+    { id: "scssv", text: isBackdrop ? "SCSSV" : l.scssv, topPct: 24.5, stationIndex: 1, tone: "emerald" },
+    { id: "tubing", text: isBackdrop ? '3-1/2" Tbg' : l.tubing, topPct: 32.5, stationIndex: 1, tone: "cyan" },
+    { id: "spm", text: isBackdrop ? "SPM" : l.spm, topPct: 42.0, stationIndex: 2, tone: "cyan" },
+    { id: "ssd", text: isBackdrop ? "SSD" : l.ssd, topPct: 54.0, stationIndex: 2, tone: "emerald" },
+    { id: "prod-csg", text: isBackdrop ? '7" Casing' : l.prodCasing, topPct: 61.0, stationIndex: 3, tone: "slate" },
+    { id: "packer", text: isBackdrop ? "Packer" : l.packer, topPct: 68.0, stationIndex: 3, tone: "amber" },
+    { id: "hanger", text: isBackdrop ? "Liner Hgr" : l.linerHanger, topPct: 73.8, stationIndex: 3, tone: "amber" },
+    { id: "liner", text: isBackdrop ? '4-1/2" Liner' : l.liner, topPct: 79.8, stationIndex: 4, tone: "amber" },
+    { id: "perf", text: isBackdrop ? "Perforated" : l.perforated, topPct: 87.5, stationIndex: 4, tone: "amber" },
+    { id: "res", text: isBackdrop ? "Reservoir" : l.reservoir, topPct: 95.5, stationIndex: 4, tone: "amber" },
   ];
 
   const zone0 = activeIndex === 0;
@@ -148,7 +149,8 @@ export function WellboreSchematic({
     <div
       aria-hidden={isBackdrop || undefined}
       className={cn(
-        "relative h-full w-full overflow-hidden select-none",
+        "relative h-full w-full select-none",
+        isBackdrop ? "overflow-visible" : "overflow-hidden",
         isBackdrop && "pointer-events-none",
       )}
     >
@@ -181,13 +183,16 @@ export function WellboreSchematic({
          ==================================================================== */}
       <div
         aria-hidden="true"
-        className="absolute inset-y-0 start-0.5 w-[112px]"
+        className={cn(
+          "absolute inset-y-0 w-[112px]",
+          isBackdrop ? "left-1/2 -translate-x-1/2" : "start-0.5",
+        )}
       >
-        {/* Continuous Vertical Backbone SVG (0% -> 100%) */}
+        {/* Continuous Vertical Backbone SVG (y=92 flush with Wellhead base -> y=1000) */}
         <svg
-          viewBox="0 0 112 1000"
+          viewBox="0 92 112 908"
           preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full"
+          className="absolute inset-x-0 bottom-0 top-[92px] h-[calc(100%-92px)] w-full"
         >
           <defs>
             {/* Cement sheath diagonal hatching */}
@@ -487,14 +492,14 @@ export function WellboreSchematic({
         </svg>
 
         {/* ====================================================================
-            2. SURFACE CHRISTMAS TREE + WELLHEAD (0–11.2%, zero gap!)
+            2. SURFACE CHRISTMAS TREE + WELLHEAD (top 0..96px, zero gap!)
            ==================================================================== */}
         <svg
           viewBox="0 0 112 96"
-          preserveAspectRatio="xMidYMax meet"
+          preserveAspectRatio="xMidYMin meet"
           aria-label={`${l.xmasTree} — ${l.masterValves} · ${l.wingChoke} · ${l.wellhead}`}
           className={cn(
-            "absolute inset-x-0 top-0 h-[11.2%] w-full transition-[filter] duration-300",
+            "absolute inset-x-0 top-0 h-[96px] w-full transition-[filter] duration-300",
             zone0 && "drop-shadow-[0_0_10px_rgba(16,185,129,0.38)]",
           )}
         >
@@ -860,10 +865,58 @@ export function WellboreSchematic({
       </div>
 
       {/* ====================================================================
-          4. COMPACT ENGINEERING LABELS (start-[114px] end-1.5, zero overlap)
+          4. COMPACT ENGINEERING LABELS
+          - Corridor mode: stacked at start-[114px] end-1.5 with jump buttons.
+          - Backdrop mode: crisp pointer tags alternating left/right right
+            beside each equipment piece inside the open center corridor.
          ==================================================================== */}
+      {isBackdrop ? (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {labelItems.map((item, idx) => {
+            const isRight = idx % 2 === 0;
+            const toneClass =
+              item.tone === "amber"
+                ? "border-amber-500/45 bg-[#07090d]/90 text-amber-300"
+                : item.tone === "emerald"
+                  ? "border-emerald-400/45 bg-[#07090d]/90 text-emerald-300"
+                  : item.tone === "cyan"
+                    ? "border-cyan-400/45 bg-[#07090d]/90 text-cyan-300"
+                    : "border-white/20 bg-[#07090d]/90 text-slate-300";
+
+            const leaderColor =
+              item.tone === "amber"
+                ? "bg-amber-400/70"
+                : item.tone === "emerald"
+                  ? "bg-emerald-400/70"
+                  : item.tone === "cyan"
+                    ? "bg-cyan-400/70"
+                    : "bg-white/35";
+
+            return (
+              <div
+                key={item.id}
+                style={{ top: item.topPx !== undefined ? `${item.topPx}px` : `${item.topPct}%` }}
+                className={cn(
+                  "absolute flex -translate-y-1/2 items-center gap-1",
+                  isRight ? "left-[calc(50%+18px)]" : "right-[calc(50%+18px)] flex-row-reverse",
+                )}
+              >
+                <span className={cn("h-px w-2.5 shrink-0", leaderColor)} />
+                <span
+                  className={cn(
+                    "whitespace-nowrap rounded border px-1.5 py-0.5 font-mono text-[8.5px] font-semibold leading-none shadow-sm",
+                    toneClass,
+                  )}
+                >
+                  {item.text}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
       <div
-        aria-hidden={isBackdrop || !onSelectStation || undefined}
+        aria-hidden={!onSelectStation || undefined}
         className="pointer-events-none absolute inset-y-0 start-[114px] end-1.5"
       >
         {labelItems.map((item) => {
@@ -906,7 +959,7 @@ export function WellboreSchematic({
           return (
             <div
               key={item.id}
-              style={{ top: `${item.topPct}%` }}
+              style={{ top: item.topPx !== undefined ? `${item.topPx}px` : `${item.topPct}%` }}
               className="absolute inset-x-0 flex -translate-y-1/2 items-center gap-1"
             >
               <span className={cn("h-px w-2 shrink-0", leaderColor)} />
@@ -936,6 +989,7 @@ export function WellboreSchematic({
           );
         })}
       </div>
+      )}
     </div>
   );
 }

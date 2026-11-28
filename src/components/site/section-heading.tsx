@@ -2,6 +2,7 @@
 
 import { CurveTrace } from "@/components/log/curve-trace";
 import { BlurText } from "@/components/ui/blur-text";
+import { useLocale } from "./providers";
 import { Reveal } from "./reveal";
 
 type SectionHeadingProps = {
@@ -25,9 +26,24 @@ export function SectionHeading({
   sub,
   index,
 }: SectionHeadingProps) {
+  const { wellMode } = useLocale();
+  const isBackdrop = wellMode === "backdrop";
+
   return (
-    <Reveal className="mb-10 text-center sm:mb-14">
-      <div className="inline-flex flex-col items-center gap-2.5">
+    <Reveal
+      className={
+        isBackdrop
+          ? "mb-10 text-center lg:mb-12 lg:max-w-[calc(50%-110px)] lg:text-start"
+          : "mb-10 text-center sm:mb-14"
+      }
+    >
+      <div
+        className={
+          isBackdrop
+            ? "inline-flex flex-col items-center gap-2.5 lg:items-start"
+            : "inline-flex flex-col items-center gap-2.5"
+        }
+      >
         {index ? (
           <div
             aria-hidden="true"
@@ -62,7 +78,13 @@ export function SectionHeading({
       </h2>
 
       {sub ? (
-        <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+        <p
+          className={
+            isBackdrop
+              ? "mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg lg:mx-0"
+              : "mx-auto mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg"
+          }
+        >
           <BlurText text={sub} delay={26} />
         </p>
       ) : null}

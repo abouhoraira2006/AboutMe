@@ -51,11 +51,12 @@ export function channelTile(icon: string): string {
 }
 
 export function Contact() {
-  const { t } = useLocale();
+  const { t, wellMode } = useLocale();
+  const isBackdrop = wellMode === "backdrop";
 
   return (
     <section id="contact" aria-labelledby="contact-title">
-      <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+      <div className={isBackdrop ? "mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24" : "mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24"}>
         <SectionHeading
           headingId="contact-title"
           kicker={t.contact.kicker}
@@ -63,6 +64,7 @@ export function Contact() {
           index={4}
         />
 
+        <div className={isBackdrop ? "grid items-start gap-8 lg:grid-cols-[1fr_180px_1fr] lg:gap-4 xl:grid-cols-[1fr_210px_1fr]" : ""}>
         <Reveal>
           <div
             onMouseMove={tiltGlass}
@@ -97,13 +99,17 @@ export function Contact() {
           </div>
         </Reveal>
 
+        {isBackdrop ? (
+          <div aria-hidden="true" className="hidden lg:block" />
+        ) : null}
+
         <Reveal delay={120}>
-          <p className="mb-5 mt-14 flex items-center justify-center gap-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
+          <p className={isBackdrop ? "mb-5 flex items-center justify-center gap-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-muted-foreground lg:justify-start" : "mb-5 mt-14 flex items-center justify-center gap-3 text-[13px] font-semibold uppercase tracking-[0.14em] text-muted-foreground"}>
             <span aria-hidden className="channels-tick" />
             {t.contact.channelsTitle}
             <span aria-hidden className="channels-tick channels-tick-end" />
           </p>
-          <ul className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className={isBackdrop ? "grid gap-3.5 sm:grid-cols-2" : "grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3"}>
             {t.contact.channels.map((channel, index) => (
               <li key={`${channel.href}-${index}`}>
                 <a
@@ -138,6 +144,7 @@ export function Contact() {
             ))}
           </ul>
         </Reveal>
+        </div>
       </div>
     </section>
   );

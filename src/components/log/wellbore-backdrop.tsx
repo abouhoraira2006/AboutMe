@@ -321,10 +321,12 @@ export function WellboreBackdrop() {
 
       {/* ================================================================
           2. CENTERED BACKGROUND WELLBORE ("backdrop" mode, & < xl mobile)
+          Starts below Header+Telemetry (top-[116px]) so X-mas Tree is
+          100% visible, and feeds cleanly into the bottom Reservoir.
          ================================================================ */}
       <div
         className={cn(
-          "pointer-events-none absolute inset-y-0 left-1/2 w-[210px] -translate-x-1/2 opacity-[0.42] sm:w-[240px]",
+          "pointer-events-none absolute bottom-[220px] left-1/2 top-[92px] w-[200px] -translate-x-1/2 opacity-[0.9] sm:bottom-[250px] sm:top-[100px] sm:w-[220px]",
           wellMode === "side" && "xl:hidden",
         )}
       >
@@ -559,31 +561,31 @@ export function WellboreBackdrop() {
             ))}
           </svg>
 
-          {/* Clean localized HTML micro-annotations (never mirrored in RTL,
-              positioned above Footer's 72px .page-mist-veil) */}
-          <div className="pointer-events-none absolute inset-x-4 top-10 flex justify-end font-mono text-[10px] tracking-wider sm:inset-x-8">
-            <span className="rounded border border-cyan-400/20 bg-[#07090d]/70 px-1.5 py-0.5 text-cyan-300/60 whitespace-nowrap">
+          {/* Clean localized HTML micro-annotations positioned cleanly above
+              Footer's mist & copyright */}
+          <div className="pointer-events-none absolute inset-x-4 top-6 flex justify-end font-mono text-[10px] tracking-wider sm:inset-x-8">
+            <span className="rounded border border-cyan-400/25 bg-[#07090d]/80 px-2 py-0.5 text-cyan-300/80 whitespace-nowrap">
               {locale === "ar" ? "~3,250 م · طبقة الغطاء Cap Rock" : "~3,250 m · Cap Rock Seal"}
             </span>
           </div>
 
-          <div className="absolute inset-x-4 bottom-[86px] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider sm:inset-x-8 sm:bottom-[96px]">
-            <div className="flex flex-wrap items-center gap-2 text-cyan-300/60">
-              <span className="rounded border border-cyan-400/20 bg-[#07090d]/75 px-1.5 py-0.5 whitespace-nowrap">
+          <div className="absolute inset-x-4 bottom-[118px] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider sm:inset-x-8 sm:bottom-[130px]">
+            <div className="flex flex-wrap items-center gap-2 text-cyan-300/80">
+              <span className="rounded border border-cyan-400/25 bg-[#07090d]/85 px-2 py-0.5 whitespace-nowrap">
                 {labels.prodCasing}
               </span>
-              <span className="hidden rounded border border-amber-400/25 bg-[#07090d]/75 px-1.5 py-0.5 text-amber-300/70 whitespace-nowrap sm:inline">
+              <span className="hidden rounded border border-amber-400/30 bg-[#07090d]/85 px-2 py-0.5 text-amber-300/85 whitespace-nowrap sm:inline">
                 {labels.linerHanger}
               </span>
-              <span className="rounded border border-amber-400/25 bg-[#07090d]/75 px-1.5 py-0.5 text-amber-300/75 whitespace-nowrap">
+              <span className="rounded border border-amber-400/30 bg-[#07090d]/85 px-2 py-0.5 text-amber-300/90 whitespace-nowrap">
                 {labels.liner}
               </span>
-              <span className="hidden rounded border border-amber-400/20 bg-[#07090d]/75 px-1.5 py-0.5 text-amber-300/65 whitespace-nowrap lg:inline">
+              <span className="hidden rounded border border-amber-400/25 bg-[#07090d]/85 px-2 py-0.5 text-amber-300/80 whitespace-nowrap lg:inline">
                 {labels.perforated}
               </span>
             </div>
 
-            <span className="rounded border border-amber-500/35 bg-[#07090d]/80 px-2 py-0.5 text-amber-400/85 whitespace-nowrap">
+            <span className="rounded border border-amber-500/40 bg-[#07090d]/90 px-2.5 py-0.5 text-amber-300 whitespace-nowrap">
               {labels.reservoir}
             </span>
           </div>
@@ -623,11 +625,11 @@ function HorizonMarker({
       className="absolute end-4 xl:end-8 flex -translate-y-1/2 items-center gap-2 font-mono text-[10px] tracking-wider"
     >
       <span
-        className={`inline-flex items-center gap-1.5 rounded border bg-[#07090d]/75 px-2 py-0.5 backdrop-blur-[2px] ${toneClass}`}
+        className={`inline-flex items-center gap-1.5 rounded border bg-[#07090d]/85 px-2.5 py-0.5 backdrop-blur-[2px] ${toneClass}`}
       >
         <span className="tnum whitespace-nowrap font-semibold">{depth}</span>
         <span className="opacity-50">·</span>
-        <span className="max-w-[160px] truncate">{label}</span>
+        <span className="whitespace-nowrap">{label}</span>
       </span>
       <span className={`h-px w-5 shrink-0 ${tickClass}`} />
     </div>

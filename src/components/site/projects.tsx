@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, CodeXml, Play } from "lucide-react";
+import { ArrowUpRight, CodeXml, Globe } from "lucide-react";
 import fastyIcon from "@/assets/fasty-icon.png";
 import { BlurText } from "@/components/ui/blur-text";
 import { tiltGlass, untiltGlass } from "./glass";
@@ -20,17 +20,16 @@ function splitTags(tags: string): string[] {
 }
 
 export function Projects() {
-  const { t } = useLocale();
+  const { t, wellMode } = useLocale();
+  const isBackdrop = wellMode === "backdrop";
 
-  /* The Google Play app leads as a featured card; everything else stays
-     in the list. Selection is by store type, never by name, so the layout
-     follows the data. */
+  /* The featured app leads; everything else stays in the list. */
   const featured = t.projects.items.find((project) => project.store === "play");
   const rest = t.projects.items.filter((project) => project !== featured);
 
   return (
     <section id="projects" aria-labelledby="projects-title">
-      <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+      <div className={isBackdrop ? "mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24" : "mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24"}>
         <SectionHeading
           headingId="projects-title"
           kicker={t.projects.kicker}
@@ -39,8 +38,15 @@ export function Projects() {
           index={2}
         />
 
+        <div
+          className={
+            isBackdrop
+              ? "grid items-start gap-6 lg:grid-cols-[1fr_180px_1fr] lg:gap-4 xl:grid-cols-[1fr_210px_1fr]"
+              : ""
+          }
+        >
         {featured ? (
-          <Reveal className="mb-5">
+          <Reveal className={isBackdrop ? "mb-0" : "mb-5"}>
             <a
               href={featured.href}
               target="_blank"
@@ -63,7 +69,7 @@ export function Projects() {
 
                 <div className="min-w-0 flex-1">
                   <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-gold-soft px-3 py-1 text-[11px] font-semibold text-gold">
-                    <Play className="size-3 fill-current" aria-hidden />
+                    <Globe className="size-3" aria-hidden />
                     {t.projects.storePlay}
                   </span>
                   <h3 className="mt-4 font-display text-2xl font-bold tracking-tight sm:text-3xl">
@@ -95,6 +101,10 @@ export function Projects() {
           </Reveal>
         ) : null}
 
+        {isBackdrop ? (
+          <div aria-hidden="true" className="hidden lg:block" />
+        ) : null}
+
         <Reveal>
           <ul className="lg rounded-[28px] border border-white/10 p-2 sm:p-3">
             {rest.map((project, index) => (
@@ -124,7 +134,7 @@ export function Projects() {
                       </span>
                       {project.store === "play" ? (
                         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-gold-soft px-2.5 py-0.5 text-[11px] font-semibold text-gold">
-                          <Play className="size-3 fill-current" aria-hidden />
+                          <Globe className="size-3" aria-hidden />
                           {t.projects.storePlay}
                         </span>
                       ) : (
@@ -160,6 +170,7 @@ export function Projects() {
             ))}
           </ul>
         </Reveal>
+        </div>
       </div>
     </section>
   );

@@ -25,8 +25,9 @@ const WAVE = {
 } as const;
 
 export function Hero() {
-  const { t } = useLocale();
+  const { t, wellMode } = useLocale();
   const linkedInChannel = t.contact.channels.find((channel) => channel.icon === "linkedin");
+  const isBackdrop = wellMode === "backdrop";
 
   return (
     <section
@@ -35,8 +36,14 @@ export function Hero() {
       className="relative pb-16 pt-12 sm:pb-24 sm:pt-18 lg:pt-22"
     >
       <div aria-hidden className="hero-glow" />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.95fr] lg:gap-12">
+      <div className={isBackdrop ? "relative mx-auto max-w-7xl px-5 sm:px-8" : "relative mx-auto max-w-6xl px-5 sm:px-8"}>
+        <div
+          className={
+            isBackdrop
+              ? "grid items-center gap-10 lg:grid-cols-[1.12fr_180px_1fr] lg:gap-4 lg:pt-24 xl:grid-cols-[1.15fr_210px_1fr] xl:pt-28"
+              : "grid items-center gap-10 lg:grid-cols-[1.15fr_0.95fr] lg:gap-12"
+          }
+        >
           {/* Left / start column: editorial identity, CTAs, socials, and stats */}
           <div className="flex flex-col items-center text-center lg:items-start lg:text-start">
             <p
@@ -50,7 +57,11 @@ export function Hero() {
             </p>
 
             <h1
-              className="entrance entrance-fog mt-6 text-balance font-display text-[clamp(2.5rem,7.2vw,4.35rem)] font-extrabold leading-[1.04] tracking-[-0.035em]"
+              className={
+                isBackdrop
+                  ? "entrance entrance-fog mt-6 text-balance font-display text-[clamp(2.15rem,4.3vw,3.4rem)] font-extrabold leading-[1.08] tracking-[-0.03em]"
+                  : "entrance entrance-fog mt-6 text-balance font-display text-[clamp(2.5rem,7.2vw,4.35rem)] font-extrabold leading-[1.04] tracking-[-0.035em]"
+              }
               style={WAVE.name as React.CSSProperties}
             >
               <span className="relative inline-block">
@@ -165,6 +176,10 @@ export function Hero() {
               })}
             </dl>
           </div>
+
+          {isBackdrop ? (
+            <div aria-hidden="true" className="hidden lg:block" />
+          ) : null}
 
           {/* Right / end column: interactive Linux terminal */}
           <div

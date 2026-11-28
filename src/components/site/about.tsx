@@ -16,11 +16,12 @@ const HIGHLIGHT_TILES = [
 ];
 
 export function About() {
-  const { t } = useLocale();
+  const { t, wellMode } = useLocale();
+  const isBackdrop = wellMode === "backdrop";
 
   return (
     <section id="about" aria-labelledby="about-title">
-      <div className="mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24">
+      <div className={isBackdrop ? "mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-24" : "mx-auto max-w-5xl px-5 py-16 sm:px-8 sm:py-24"}>
         <SectionHeading
           headingId="about-title"
           kicker={t.about.kicker}
@@ -28,7 +29,13 @@ export function About() {
           index={1}
         />
 
-        <div className="grid items-start gap-8 md:grid-cols-[1.45fr_1fr] md:gap-12">
+        <div
+          className={
+            isBackdrop
+              ? "grid items-start gap-8 lg:grid-cols-[1fr_180px_1fr] lg:gap-4 xl:grid-cols-[1fr_210px_1fr]"
+              : "grid items-start gap-8 md:grid-cols-[1.45fr_1fr] md:gap-12"
+          }
+        >
           <div className="lg rounded-[24px] border border-white/10 p-6 sm:p-8">
             <div className="space-y-5 text-base leading-relaxed text-foreground/95 sm:text-[17px]">
               <p>
@@ -39,6 +46,10 @@ export function About() {
               </p>
             </div>
           </div>
+
+          {isBackdrop ? (
+            <div aria-hidden="true" className="hidden lg:block" />
+          ) : null}
 
           <Reveal delay={150}>
             <aside
