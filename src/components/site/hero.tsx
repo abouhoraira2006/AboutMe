@@ -5,174 +5,175 @@ import { BlurText } from "@/components/ui/blur-text";
 import { ChannelIcon, channelTile } from "./contact";
 import { magnetPull, magnetRelease, tiltGlass, untiltGlass } from "./glass";
 import { useLocale } from "./providers";
+import { TerminalCard } from "./terminal-card";
 
-/* Icon tiles echo iOS Settings rows: glossy gradient squares, one system
-   color each, from the site's fog palette (violet, lilac, slate). */
+/* Key stat icon tiles aligned with the obsidian-petrol-dev palette:
+   dev (emerald/cyan), petrol (amber gold), and slate (Linux/Unix). */
 const META_TILES = [
-  { Icon: Smartphone, tile: "tile-wine" },
-  { Icon: Server, tile: "tile-rose" },
+  { Icon: Smartphone, tile: "tile-dev" },
+  { Icon: Server, tile: "tile-petrol" },
   { Icon: SquareTerminal, tile: "tile-slate" },
 ];
 
-/* First-impression entrance (see .entrance in globals.css). The wave runs
-   once per visit, released by the app loader. Glass panels rise with the
-   material already live, wearing a dissipating fog halo; the name is the
-   signature: it materializes out of a literal blur while a violet halo
-   glow settles into the soft halo that keeps hugging it. The role and
-   intro sentences follow through BlurText (word-by-word blur), offset to
-   land with the wave. */
 const WAVE = {
   badge: { "--enter-d": "50ms", "--enter-y": "4px" },
   name: { "--enter-d": "110ms", "--enter-y": "16px" },
-  ctas: { "--enter-d": "380ms", "--enter-y": "8px" },
-  socials: { "--enter-d": "440ms", "--enter-y": "6px" },
-  stats: { "--enter-d": "500ms", "--enter-y": "12px" },
+  ctas: { "--enter-d": "340ms", "--enter-y": "8px" },
+  socials: { "--enter-d": "400ms", "--enter-y": "6px" },
+  stats: { "--enter-d": "460ms", "--enter-y": "12px" },
+  terminal: { "--enter-d": "220ms", "--enter-y": "14px" },
 } as const;
 
 export function Hero() {
   const { t } = useLocale();
+  const linkedInChannel = t.contact.channels.find((channel) => channel.icon === "linkedin");
 
   return (
     <section
       id="top"
       aria-label="Introduction"
-      className="relative pb-16 pt-14 sm:pb-24 sm:pt-20 lg:pt-24"
+      className="relative pb-16 pt-12 sm:pb-24 sm:pt-18 lg:pt-22"
     >
-      {/* A pocket of violet light behind the hero axis (see .hero-glow):
-          the name sits in light rather than on bare fog. */}
       <div aria-hidden className="hero-glow" />
-      <div className="relative mx-auto flex max-w-3xl flex-col items-center px-5 text-center sm:px-8">
-        {/* Hero badge: a quiet glass chip. A checked mark stands in for
-            the old status dot, and nothing pulses or breathes. */}
-        <p
-          className="entrance lg inline-flex items-center gap-2 rounded-full px-4 py-1.5"
-          style={WAVE.badge as React.CSSProperties}
-        >
-          <BadgeCheck className="size-3.5 text-brand" aria-hidden />
-          <span className="text-[13px] font-medium text-muted-foreground">
-            {t.hero.badge}
-          </span>
-        </p>
-
-        {/* The hero name: a fluid display size (up to ~5.7rem) with
-            tightened Latin tracking, sitting on the aurora - color
-            waves travel through the letters and a bright band of light
-            crosses them once per cycle (see .name-aurora) - with the
-            breathing violet halo behind them. Arabic swaps in roomier
-            leading and zero letter-spacing automatically
-            (globals.css). */}
-        <h1
-          className="entrance entrance-fog mt-7 text-balance font-display text-[clamp(2.75rem,8vw,5.7rem)] font-extrabold leading-[1.04] tracking-[-0.035em]"
-          style={WAVE.name as React.CSSProperties}
-        >
-          {/* The halo layer: a blurred violet copy of the name painted
-              behind the gradient letters (see .hero-halo). */}
-          <span className="relative inline-block">
-            <span aria-hidden className="hero-halo">
-              {t.name}
-            </span>
-            <span className="name-aurora">{t.name}</span>
-          </span>
-        </h1>
-
-        {/* The sub-texts carry quieter echoes of the aurora: the role
-            gets a slow bright pass (.text-shimmer), the intro a faint
-            violet ink drift (.ink-drift) - one family of light, with
-            the name as its source. */}
-        <p className="text-shimmer mt-6 text-lg font-medium sm:text-xl">
-          <BlurText text={t.hero.role} delay={50} offset={180} />
-        </p>
-
-        <p className="ink-drift mt-4 max-w-xl text-base leading-relaxed sm:text-lg">
-          <BlurText text={t.hero.intro} delay={30} offset={260} />
-        </p>
-
-        <div
-          className="entrance mt-9 flex flex-wrap items-center justify-center gap-3.5"
-          style={WAVE.ctas as React.CSSProperties}
-        >
-          {/* Both CTAs are magnetic: they lean toward the pointer while
-              hovered (the glossy one also lights up from the point of
-              contact, like the glass panels). */}
-          <a
-            href="#projects"
-            onMouseMove={(e) => magnetPull(e, 8)}
-            onMouseLeave={magnetRelease}
-            className="btn-glossy press group inline-flex items-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold"
-          >
-            <ArrowDown
-              className="size-4 transition-transform duration-300 group-hover:translate-y-0.5"
-              aria-hidden
-            />
-            <span>{t.hero.ctaPrimary}</span>
-          </a>
-          <a
-            href="https://github.com/hammi2"
-            target="_blank"
-            rel="noopener noreferrer"
-            onMouseMove={(e) => magnetPull(e, 6)}
-            onMouseLeave={magnetRelease}
-            className="lg press lift inline-flex items-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold text-foreground"
-          >
-            <ChannelIcon icon="github" className="size-4" />
-            <span>{t.hero.ctaSecondary}</span>
-          </a>
-        </div>
-
-        {/* Compact social row. GitHub lives in the secondary CTA, so both
-            GitHub channels are filtered out of the icon row; the rest wear
-            their true brand colors, like an iOS share sheet. Each tile is
-            magnetic: it leans toward the pointer and swells slightly. */}
-        <ul
-          className="entrance mt-7 flex flex-wrap items-center justify-center gap-2"
-          style={WAVE.socials as React.CSSProperties}
-        >
-          {t.contact.channels
-            .filter((channel) => channel.icon !== "github")
-            .map((channel) => (
-              <li key={channel.href}>
-                <a
-                  href={channel.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${channel.name} (${channel.handle}) - opens in a new tab`}
-                  onMouseMove={(e) => magnetPull(e, 5, " scale(1.07)")}
-                  onMouseLeave={magnetRelease}
-                  className={`tile lg press ${channelTile(channel.icon)} flex size-10 items-center justify-center rounded-full`}
-                >
-                  <ChannelIcon icon={channel.icon} className="size-4" />
-                </a>
-              </li>
-            ))}
-        </ul>
-
-        <dl
-          className="entrance mt-14 grid w-full gap-4 sm:grid-cols-3"
-          style={WAVE.stats as React.CSSProperties}
-        >
-          {t.hero.meta.map((item, index) => {
-            const { Icon, tile } = META_TILES[index] ?? META_TILES[0];
-            return (
-              <div
-                key={item.k}
-                onMouseMove={tiltGlass}
-                onMouseLeave={untiltGlass}
-              className="lg tilt press lift rounded-[24px] px-5 py-5 text-start"
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="grid items-center gap-10 lg:grid-cols-[1.15fr_0.95fr] lg:gap-12">
+          {/* Left / start column: editorial identity, CTAs, socials, and stats */}
+          <div className="flex flex-col items-center text-center lg:items-start lg:text-start">
+            <p
+              className="entrance lg inline-flex items-center gap-2 rounded-full px-4 py-1.5"
+              style={WAVE.badge as React.CSSProperties}
             >
-              <dt className="flex items-center gap-3 text-[13px] font-medium text-muted-foreground">
-                <span
-                  aria-hidden
-                  className={`tile lg ${tile} flex size-9 shrink-0 items-center justify-center rounded-[11px]`}
-                >
-                  <Icon className="size-4" />
+              <BadgeCheck className="size-3.5 text-brand" aria-hidden />
+              <span className="text-[13px] font-medium text-muted-foreground">
+                {t.hero.badge}
+              </span>
+            </p>
+
+            <h1
+              className="entrance entrance-fog mt-6 text-balance font-display text-[clamp(2.5rem,7.2vw,4.35rem)] font-extrabold leading-[1.04] tracking-[-0.035em]"
+              style={WAVE.name as React.CSSProperties}
+            >
+              <span className="relative inline-block">
+                <span aria-hidden className="hero-halo">
+                  {t.name}
                 </span>
-                {item.k}
-              </dt>
-              <dd className="tnum mt-3 text-lg font-semibold">{item.v}</dd>
-              </div>
-            );
-          })}
-        </dl>
+                <span className="name-aurora">{t.name}</span>
+              </span>
+            </h1>
+
+            <p className="text-shimmer mt-5 text-lg font-medium sm:text-xl">
+              <BlurText text={t.hero.role} delay={50} offset={180} />
+            </p>
+
+            <p className="ink-drift mt-3.5 max-w-xl text-base leading-relaxed sm:text-lg">
+              <BlurText text={t.hero.intro} delay={30} offset={260} />
+            </p>
+
+            <div
+              className="entrance mt-8 flex flex-wrap items-center justify-center gap-3 lg:justify-start"
+              style={WAVE.ctas as React.CSSProperties}
+            >
+              <a
+                href="#projects"
+                onMouseMove={(e) => magnetPull(e, 8)}
+                onMouseLeave={magnetRelease}
+                className="btn-glossy press group inline-flex items-center gap-2 rounded-full px-6 py-3 text-[15px] font-semibold"
+              >
+                <ArrowDown
+                  className="size-4 transition-transform duration-300 group-hover:translate-y-0.5"
+                  aria-hidden
+                />
+                <span>{t.hero.ctaPrimary}</span>
+              </a>
+
+              <a
+                href="https://github.com/hammi2"
+                target="_blank"
+                rel="noopener noreferrer"
+                onMouseMove={(e) => magnetPull(e, 6)}
+                onMouseLeave={magnetRelease}
+                className="lg press lift inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold text-foreground"
+              >
+                <ChannelIcon icon="github" className="size-4" />
+                <span>{t.hero.ctaSecondary}</span>
+              </a>
+
+              <a
+                href="https://www.linkedin.com/in/hammi-abou-houraira/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onMouseMove={(e) => magnetPull(e, 6)}
+                onMouseLeave={magnetRelease}
+                className="lg press lift inline-flex items-center gap-2 rounded-full px-5 py-3 text-[15px] font-semibold text-foreground"
+              >
+                <ChannelIcon icon="linkedin" className="size-4 text-cyan-300" />
+                <span>{linkedInChannel?.name ?? "LinkedIn"}</span>
+              </a>
+            </div>
+
+            {/* Compact social row for remaining channels */}
+            <ul
+              className="entrance mt-6 flex flex-wrap items-center justify-center gap-2 lg:justify-start"
+              style={WAVE.socials as React.CSSProperties}
+            >
+              {t.contact.channels
+                .filter((channel) => channel.icon !== "github" && channel.icon !== "linkedin")
+                .map((channel) => (
+                  <li key={channel.href}>
+                    <a
+                      href={channel.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${channel.name} (${channel.handle}) - opens in a new tab`}
+                      onMouseMove={(e) => magnetPull(e, 5, " scale(1.07)")}
+                      onMouseLeave={magnetRelease}
+                      className={`tile lg press ${channelTile(channel.icon)} flex size-10 items-center justify-center rounded-full`}
+                    >
+                      <ChannelIcon icon={channel.icon} className="size-4" />
+                    </a>
+                  </li>
+                ))}
+            </ul>
+
+            <dl
+              className="entrance mt-10 grid w-full gap-3 sm:grid-cols-3"
+              style={WAVE.stats as React.CSSProperties}
+            >
+              {t.hero.meta.map((item, index) => {
+                const { Icon, tile } = META_TILES[index] ?? META_TILES[0];
+                return (
+                  <div
+                    key={item.k}
+                    onMouseMove={tiltGlass}
+                    onMouseLeave={untiltGlass}
+                    className="lg tilt press lift rounded-[20px] px-4 py-4 text-start"
+                  >
+                    <dt className="flex items-center gap-2.5 text-[12.5px] font-medium text-muted-foreground">
+                      <span
+                        aria-hidden
+                        className={`tile lg ${tile} flex size-8 shrink-0 items-center justify-center rounded-[10px]`}
+                      >
+                        <Icon className="size-4" />
+                      </span>
+                      <span className="truncate">{item.k}</span>
+                    </dt>
+                    <dd className="tnum mt-2.5 text-[15px] font-semibold leading-snug">
+                      {item.v}
+                    </dd>
+                  </div>
+                );
+              })}
+            </dl>
+          </div>
+
+          {/* Right / end column: interactive Linux terminal */}
+          <div
+            className="entrance w-full min-w-0"
+            style={WAVE.terminal as React.CSSProperties}
+          >
+            <TerminalCard />
+          </div>
+        </div>
       </div>
     </section>
   );

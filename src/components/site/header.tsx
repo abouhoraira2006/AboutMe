@@ -12,7 +12,6 @@ import {
 import { cn } from "@/lib/utils";
 import { useLocale } from "./providers";
 import { LangSwitcher } from "./lang-switcher";
-import { ThemeToggle } from "./theme-toggle";
 
 export function Header() {
   const { t } = useLocale();
@@ -50,31 +49,36 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
-      {/* Floating glass capsule. Content scrolls beneath it and the
-          living fog shows through the frosted material, the way bars
-          behave on iOS. It wears the FULL physics lens (dispersion +
-          specular): always on screen, so it is the site's permanent
-          showcase of the Liquid Glass material. */}
+      {/* Floating obsidian glass capsule: permanent Liquid Glass showcase
+          with emerald/cyan & amber-gold engineering accents and active
+          scrollspy highlight. */}
       <div
-        className="entrance lg lens-full relative mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 rounded-full pl-4 pr-2 sm:max-w-3xl sm:pl-5"
+        className="entrance lg lens-full relative mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 rounded-full ps-4 pe-2 sm:max-w-3xl sm:ps-5"
         style={{ "--enter-d": "0ms", "--enter-y": "10px" } as React.CSSProperties}
       >
         <a
           href="#top"
-          className="press group flex shrink-0 items-center gap-1.5 rounded-full py-1"
+          className="press group flex shrink-0 items-center gap-2 rounded-full py-1"
           aria-label={`${t.brand}, ${t.hud.top}`}
         >
-          <span className="font-display text-[15px] font-bold tracking-tight">
+          <span
+            aria-hidden
+            className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.75)] transition-transform duration-300 group-hover:scale-125"
+          />
+          <span className="font-display text-[15px] font-bold tracking-tight text-foreground">
             {t.brand}
+          </span>
+          <span
+            aria-hidden
+            dir="ltr"
+            className="hidden font-mono text-[11px] font-medium text-amber-400/80 sm:inline"
+          >
+            ~/dev
           </span>
         </a>
 
-        {/* The layout is deliberate: the section links ride the exact
-            center of the capsule (absolutely centered, so they never
-            drift when the edge clusters change width), while the brand
-            holds the start edge and the language and theme controls
-            hold the end edge - pages in the middle, utilities at the
-            rim, like an iOS toolbar. */}
+        {/* Centered navigation links keep the capsule balanced across both
+            LTR and RTL while utilities anchor at the end rim. */}
         <nav
           aria-label="Primary"
           className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-0.5 md:flex"
@@ -91,7 +95,7 @@ export function Header() {
                   "press rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-200",
                   isActive
                     ? "nav-halo text-brand-strong"
-                    : "text-muted-foreground hover:bg-black/[0.05] hover:text-foreground dark:hover:bg-white/[0.08]",
+                    : "text-muted-foreground hover:bg-white/[0.08] hover:text-foreground",
                 )}
               >
                 {link.label}
@@ -102,7 +106,6 @@ export function Header() {
 
         <div className="flex items-center gap-2">
           <LangSwitcher />
-          <ThemeToggle />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -118,13 +121,23 @@ export function Header() {
               align="end"
               className="lg fog-in min-w-44 rounded-[18px] p-1.5"
             >
-              {links.map((link) => (
-                <DropdownMenuItem key={link.href} asChild>
-                  <a href={link.href} className="w-full cursor-pointer rounded-[10px] text-sm font-medium">
-                    {link.label}
-                  </a>
-                </DropdownMenuItem>
-              ))}
+              {links.map((link) => {
+                const isActive = link.href === active;
+                return (
+                  <DropdownMenuItem key={link.href} asChild>
+                    <a
+                      href={link.href}
+                      aria-current={isActive ? "true" : undefined}
+                      className={cn(
+                        "w-full cursor-pointer rounded-[10px] text-sm font-medium",
+                        isActive && "bg-brand-soft text-brand-strong",
+                      )}
+                    >
+                      {link.label}
+                    </a>
+                  </DropdownMenuItem>
+                );
+              })}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
