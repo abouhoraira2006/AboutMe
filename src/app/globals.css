@@ -381,6 +381,11 @@ html[lang="ar"] .leading-tight {
   backdrop-filter: none;
 }
 
+.rounded-full.lg:not(.lens-full)::after {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
 /* Pointer-tracked internal illumination: a soft glow that follows the
    cursor under the content. The lens lives on ::after, so this layer
    is pure light. */

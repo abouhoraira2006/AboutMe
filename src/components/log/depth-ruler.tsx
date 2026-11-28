@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronUp, Layers, Smartphone } from "lucide-react";
+import { ChevronDown, ChevronUp, Code2, Flame, Layers, Minimize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/components/site/providers";
 
@@ -16,16 +16,16 @@ function stationOffset(index: number, total: number): number {
 }
 
 /**
- * Interactive Petroleum Well-Log & Mobile Stack Depth Ruler.
+ * Interactive Petroleum Production & Software Engineering Depth Ruler + Auto-Telemetry HUD.
  *
- * Bridges Production 1 & Production Equipment (from Surface Wellhead at 0 m
- * down to Reservoir Perforations at TD) with React Native / Mobile App layers:
- * - Desktop (`xl+`): fixed vertical well-log tubing rail along the start edge
- *   with a live depth chip, 5 interactive station nodes, and hover/focus
- *   dark-glass telemetry cards.
- * - Mobile & tablet (`< xl`): slim start-edge progress track plus a floating
- *   bottom-start capsule that opens an upward station sheet (clear of
- *   `BackToTop` at `bottom-6 end-6` in both LTR and RTL).
+ * - Desktop (`xl+`): fixed vertical well-log tubing rail (`w-20`) along the start edge
+ *   with clear `SURFACE` and `TD 800 m` headers outside an `inset-y-12` chip travel track,
+ *   5 interactive station nodes with compact `whitespace-nowrap` depth tags, and
+ *   hover/focus preview routed to the bottom-corner HUD card (never overlapping body text).
+ * - Auto-Telemetry HUD (`bottom-5 start-4` on `< xl`, `bottom-5 start-24` on `xl+`):
+ *   automatically updates and stays visible as the visitor scrolls through each zone,
+ *   displaying live depth, station pressure, flowing status, and dual Petroleum / Software
+ *   tracks, with collapse-to-pill and 5-station quick-jump switcher controls.
  */
 export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
   const { t } = useLocale();
@@ -33,17 +33,59 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
   const stations = ruler.stations;
 
   const [activeId, setActiveId] = useState<string>(() => stations[0]?.id ?? "top");
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [collapsed, setCollapsed] = useState(false);
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [stationPulse, setStationPulse] = useState(false);
 
   const chipRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
-  const mobileDepthRef = useRef<HTMLSpanElement>(null);
-  const mobileRootRef = useRef<HTMLDivElement>(null);
+  const hudDepthRef = useRef<HTMLSpanElement>(null);
+  const hudRootRef = useRef<HTMLDivElement>(null);
   const activeIdRef = useRef(activeId);
+  const previewIdRef = useRef<string | null>(previewId);
+  const liveDepthRef = useRef(0);
+  const pulseTimerRef = useRef<number | null>(null);
+
+  const triggerStationPulse = useCallback(() => {
+    setStationPulse(true);
+    if (pulseTimerRef.current !== null) {
+      window.clearTimeout(pulseTimerRef.current);
+    }
+    pulseTimerRef.current = window.setTimeout(() => {
+      pulseTimerRef.current = null;
+      setStationPulse(false);
+    }, 650);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (pulseTimerRef.current !== null) {
+        window.clearTimeout(pulseTimerRef.current);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     activeIdRef.current = activeId;
   }, [activeId]);
+
+  useEffect(() => {
+    previewIdRef.current = previewId;
+  }, [previewId]);
+
+  useEffect(() => {
+    const hudDepth = hudDepthRef.current;
+    if (!hudDepth) return;
+    if (previewId) {
+      const previewStation = stations.find((s) => s.id === previewId);
+      if (previewStation) {
+        hudDepth.textContent = `${previewStation.depth} m`;
+        return;
+      }
+    }
+    hudDepth.textContent = `${liveDepthRef.current} m`;
+  }, [previewId, collapsed, stations]);
 
   useEffect(() => {
     let raf = 0;
@@ -57,6 +99,7 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
           ? Math.min(1, Math.max(0, window.scrollY / maxScroll))
           : 0;
       const depth = Math.round(p * totalDepth);
+      liveDepthRef.current = depth;
 
       const chip = chipRef.current;
       if (chip) {
@@ -74,9 +117,9 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
         fill.style.height = `${(p * 100).toFixed(2)}%`;
       }
 
-      const mobileDepth = mobileDepthRef.current;
-      if (mobileDepth) {
-        mobileDepth.textContent = `${depth} m`;
+      const hudDepth = hudDepthRef.current;
+      if (hudDepth && !previewIdRef.current) {
+        hudDepth.textContent = `${depth} m`;
       }
 
       if (stations.length > 0) {
@@ -100,6 +143,7 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
         if (nextId !== activeIdRef.current) {
           activeIdRef.current = nextId;
           setActiveId(nextId);
+          triggerStationPulse();
         }
       }
     };
@@ -116,20 +160,20 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [totalDepth, stations]);
+  }, [totalDepth, stations, triggerStationPulse]);
 
   useEffect(() => {
-    if (!mobileOpen) return;
+    if (!switcherOpen) return;
 
     const onPointerDown = (e: PointerEvent) => {
-      const root = mobileRootRef.current;
+      const root = hudRootRef.current;
       if (root && !root.contains(e.target as Node)) {
-        setMobileOpen(false);
+        setSwitcherOpen(false);
       }
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMobileOpen(false);
+      if (e.key === "Escape") setSwitcherOpen(false);
     };
 
     document.addEventListener("pointerdown", onPointerDown);
@@ -138,12 +182,16 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
       document.removeEventListener("pointerdown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [mobileOpen]);
+  }, [switcherOpen]);
 
   const jumpToStation = useCallback((sectionId: string, id: string) => {
-    setMobileOpen(false);
-    activeIdRef.current = id;
-    setActiveId(id);
+    setSwitcherOpen(false);
+    setPreviewId(null);
+    if (id !== activeIdRef.current) {
+      activeIdRef.current = id;
+      setActiveId(id);
+      triggerStationPulse();
+    }
 
     const el = document.getElementById(sectionId);
     if (!el) return;
@@ -153,10 +201,13 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
       behavior: reducedMotion ? "auto" : "smooth",
       block: "start",
     });
-  }, []);
+  }, [triggerStationPulse]);
 
   const activeStation =
     stations.find((station) => station.id === activeId) ?? stations[0];
+  const displayStation =
+    (previewId ? stations.find((station) => station.id === previewId) : undefined) ??
+    activeStation;
 
   return (
     <>
@@ -166,136 +217,111 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
         aria-label={ruler.title}
         className="pointer-events-none fixed bottom-4 start-0 top-20 z-30 hidden w-20 select-none xl:block"
       >
+        {/* Top & bottom header markers sit outside the inset-y-12 chip travel
+            track so 0 m never overlaps SURFACE and 800 m never overlaps TD 800 m. */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-1 top-1.5 flex items-center justify-center rounded-md border border-cyan-400/20 bg-[#0d1117]/80 px-1 py-1"
+        >
+          <span className="whitespace-nowrap font-mono text-[9px] font-semibold uppercase tracking-[0.14em] text-cyan-300/85">
+            {ruler.surfaceLabel}
+          </span>
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-1 bottom-1.5 flex items-center justify-center rounded-md border border-amber-500/20 bg-[#0d1117]/80 px-1 py-1"
+        >
+          <span className="whitespace-nowrap font-mono text-[9px] font-semibold uppercase tracking-[0.12em] text-amber-400/90">
+            {ruler.reservoirLabel}
+          </span>
+        </div>
+
         {/* Decorative ruler ticks and continuous cyan/emerald -> amber tubing */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 end-0 border-e border-[var(--rule,rgba(245,158,11,0.22))]"
+          className="absolute inset-y-12 end-0 border-e border-[var(--rule,rgba(245,158,11,0.22))]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-y-0 end-0 w-3 [background:repeating-linear-gradient(to_bottom,var(--rule,rgba(245,158,11,0.22))_0,var(--rule,rgba(245,158,11,0.22))_1px,transparent_1px,transparent_28px)]"
+          className="absolute inset-y-12 end-0 w-2.5 [background:repeating-linear-gradient(to_bottom,var(--rule,rgba(245,158,11,0.22))_0,var(--rule,rgba(245,158,11,0.22))_1px,transparent_1px,transparent_24px)]"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-y-3 end-3.5 w-0.5 rounded-full bg-gradient-to-b from-cyan-400 via-emerald-400 to-amber-500 opacity-85 shadow-[0_0_10px_rgba(34,211,238,0.25)]"
+          className="absolute inset-y-12 end-[26px] w-0.5 rounded-full bg-gradient-to-b from-cyan-400 via-emerald-400 to-amber-500 opacity-85 shadow-[0_0_10px_rgba(34,211,238,0.25)]"
         />
 
-        {/* Surface & Reservoir markers */}
-        <span
-          aria-hidden="true"
-          className="absolute end-[24px] top-6 origin-center whitespace-nowrap font-mono text-[9px] font-medium tracking-[0.2em] text-cyan-300/75 ltr:rotate-90 rtl:-rotate-90"
-        >
-          {ruler.surfaceLabel}
-        </span>
-        <span
-          aria-hidden="true"
-          className="absolute bottom-7 end-[24px] origin-center whitespace-nowrap font-mono text-[9px] font-medium tracking-[0.18em] text-amber-400/80 ltr:rotate-90 rtl:-rotate-90"
-        >
-          {ruler.reservoirLabel}
-        </span>
-
-        {/* Live depth indicator chip */}
+        {/* Live sliding depth readout chip (inset-y-12 clears top/bottom headers) */}
         <div
           aria-hidden="true"
-          className="absolute inset-y-4 start-1 w-12"
+          className="absolute inset-y-12 end-7 start-0.5"
         >
           <div
             ref={chipRef}
-            className="tnum absolute start-0 top-0 inline-flex items-center gap-1 rounded-md border border-amber-500/40 bg-[#0d1117]/90 px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-amber-400 shadow-[0_0_14px_rgba(245,158,11,0.22)] backdrop-blur-md"
+            className="tnum absolute start-0 top-0 inline-flex items-center gap-1 whitespace-nowrap rounded-md border border-amber-500/45 bg-[#0d1117]/92 px-1 py-0.5 font-mono text-[10px] font-semibold tracking-tight text-amber-400 shadow-[0_0_14px_rgba(245,158,11,0.22)] backdrop-blur-md"
           >
             <span className="size-1.5 shrink-0 rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(16,185,129,0.8)]" />
-            <span data-depth>0 m</span>
+            <span data-depth className="whitespace-nowrap">
+              0 m
+            </span>
           </div>
         </div>
 
-        {/* Interactive station nodes along the tubing line */}
-        <div className="absolute inset-y-3 end-[1px] w-7">
+        {/* Interactive station nodes along the tubing line with compact end-side depth tags */}
+        <div className="absolute inset-y-12 end-0 w-9">
           {stations.map((station, index) => {
             const isActive = station.id === activeId;
+            const isPreviewed = station.id === previewId;
             const topPct = stationOffset(index, stations.length);
-            const isFirst = index === 0;
-            const isLast = index === stations.length - 1;
 
             return (
               <div
                 key={station.id}
                 style={{ top: `${topPct}%` }}
-                className="absolute end-0 -translate-y-1/2"
+                className="absolute inset-x-0 flex -translate-y-1/2 items-center justify-between"
               >
                 <button
                   type="button"
                   onClick={() => jumpToStation(station.sectionId, station.id)}
+                  onMouseEnter={() => setPreviewId(station.id)}
+                  onMouseLeave={() =>
+                    setPreviewId((current) => (current === station.id ? null : current))
+                  }
+                  onFocus={() => setPreviewId(station.id)}
+                  onBlur={() =>
+                    setPreviewId((current) => (current === station.id ? null : current))
+                  }
                   aria-current={isActive ? "location" : undefined}
-                  aria-label={`${station.depth} m — ${station.petrolTitle} (${station.mobileLayer})`}
-                  className="group peer pointer-events-auto relative flex size-7 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                  aria-label={`${station.depth} m — ${station.petrolTitle} (${station.softwareTitle})`}
+                  className="group pointer-events-auto relative flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
                 >
                   <span
                     className={cn(
                       "block rounded-full border transition-all duration-200 motion-reduce:transition-none",
-                      isActive
-                        ? "size-3.5 border-amber-400 bg-amber-400/25 ring-4 ring-emerald-400/25 shadow-[0_0_14px_rgba(245,158,11,0.65)]"
-                        : "size-2.5 border-white/35 bg-[#07090d] group-hover:scale-125 group-hover:border-cyan-300 group-hover:bg-cyan-400/20 group-focus-visible:scale-125 group-focus-visible:border-cyan-300",
+                      isActive || isPreviewed
+                        ? "size-3 border-amber-400 bg-amber-400/25 ring-3 ring-emerald-400/25 shadow-[0_0_12px_rgba(245,158,11,0.65)]"
+                        : "size-2 border-white/40 bg-[#07090d] group-hover:scale-125 group-hover:border-cyan-300 group-hover:bg-cyan-400/20 group-focus-visible:scale-125 group-focus-visible:border-cyan-300",
                     )}
                   />
                   {isActive && (
                     <span
                       aria-hidden="true"
-                      className="absolute size-1.5 rounded-full bg-emerald-300"
+                      className="absolute size-1 rounded-full bg-emerald-300"
                     />
                   )}
                 </button>
 
-                {/* Hover / focus-visible dark-glass telemetry card */}
-                <div
-                  role="tooltip"
+                <span
+                  aria-hidden="true"
                   className={cn(
-                    "pointer-events-none invisible absolute start-full ms-2 w-64 rounded-xl border border-white/15 bg-[#0d1117]/95 p-3 text-start opacity-0 shadow-[0_18px_40px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-all duration-200 motion-reduce:transition-none",
-                    "ltr:-translate-x-1 rtl:translate-x-1 peer-hover:visible peer-hover:translate-x-0 peer-hover:opacity-100 peer-focus-visible:visible peer-focus-visible:translate-x-0 peer-focus-visible:opacity-100",
-                    isFirst
-                      ? "top-0"
-                      : isLast
-                        ? "bottom-0"
-                        : "top-1/2 -translate-y-1/2",
+                    "tnum pe-0.5 whitespace-nowrap font-mono text-[8.5px] leading-none transition-colors duration-200 motion-reduce:transition-none",
+                    isActive || isPreviewed
+                      ? "font-semibold text-amber-300"
+                      : "text-muted-foreground/75",
                   )}
                 >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="tnum inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-300">
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "size-1.5 rounded-full",
-                          isActive ? "bg-emerald-400" : "bg-amber-400/80",
-                        )}
-                      />
-                      {station.depth} m
-                    </span>
-                    <span className="font-mono text-[10px] text-muted-foreground">
-                      {ruler.jumpLabel}
-                    </span>
-                  </div>
-
-                  <div className="mt-2">
-                    <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-amber-400/90">
-                      {ruler.petrolTag}
-                    </p>
-                    <p className="mt-0.5 text-xs font-semibold text-foreground">
-                      {station.petrolTitle}
-                    </p>
-                    <p className="mt-0.5 text-[11px] leading-relaxed text-muted-foreground">
-                      {station.petrolNote}
-                    </p>
-                  </div>
-
-                  <div className="mt-2.5 border-t border-white/10 pt-2">
-                    <p className="flex items-center gap-1 font-mono text-[10px] font-medium uppercase tracking-wider text-cyan-300/90">
-                      <Smartphone className="size-3 shrink-0 text-emerald-400" aria-hidden="true" />
-                      {ruler.mobileTag}
-                    </p>
-                    <p className="mt-0.5 font-mono text-[11px] text-emerald-200/90">
-                      {station.mobileLayer}
-                    </p>
-                  </div>
-                </div>
+                  {station.depth}m
+                </span>
               </div>
             );
           })}
@@ -314,24 +340,24 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
         />
       </div>
 
-      {/* Floating mobile & tablet depth capsule (< xl), placed on start-4 so it
-          never collides with BackToTop (bottom-6 end-6) in LTR or RTL. */}
+      {/* Auto-Telemetry HUD Card: fixed in bottom-start corner, cleanly opposite
+          BackToTop (bottom-6 end-6 z-[80]) and clear of max-w-5xl body copy. */}
       <div
-        ref={mobileRootRef}
-        className="fixed bottom-6 start-4 z-[70] xl:hidden"
+        ref={hudRootRef}
+        className="fixed bottom-5 start-4 z-[70] xl:start-24"
       >
-        {mobileOpen && (
+        {switcherOpen && (
           <div
-            id="depth-ruler-mobile-sheet"
+            id="depth-ruler-station-sheet"
             role="dialog"
             aria-label={ruler.title}
-            className="absolute bottom-full start-0 mb-2 w-72 max-w-[calc(100vw-2rem)] rounded-2xl border border-white/15 bg-[#0d1117]/95 p-2 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.85)] backdrop-blur-xl"
+            className="absolute bottom-full start-0 mb-2 w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-white/15 bg-[#0d1117]/95 p-2 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.88)] backdrop-blur-xl"
           >
             <div className="flex items-center justify-between gap-2 px-2 py-1.5">
               <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
                 {ruler.title}
               </span>
-              <span className="tnum font-mono text-[10px] text-amber-400/80">
+              <span className="tnum whitespace-nowrap font-mono text-[10px] text-amber-400/85">
                 0 – {totalDepth} m
               </span>
             </div>
@@ -346,15 +372,15 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
                       onClick={() => jumpToStation(station.sectionId, station.id)}
                       aria-current={isActive ? "location" : undefined}
                       className={cn(
-                        "flex w-full items-start gap-2.5 rounded-xl border px-2.5 py-2 text-start transition-colors duration-150 motion-reduce:transition-none",
+                        "flex w-full cursor-pointer items-start gap-2.5 rounded-xl border px-2.5 py-2 text-start transition-colors duration-150 motion-reduce:transition-none",
                         isActive
-                          ? "border-amber-500/40 bg-amber-500/12"
+                          ? "border-amber-500/45 bg-amber-500/12"
                           : "border-transparent hover:border-white/10 hover:bg-white/[0.04]",
                       )}
                     >
                       <span
                         className={cn(
-                          "tnum mt-0.5 shrink-0 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold",
+                          "tnum mt-0.5 shrink-0 whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold",
                           isActive
                             ? "border-amber-400/50 bg-amber-400/15 text-amber-300"
                             : "border-white/10 bg-white/[0.04] text-muted-foreground",
@@ -363,11 +389,16 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
                         {station.depth} m
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="block truncate text-xs font-semibold text-foreground">
-                          {station.petrolTitle}
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="truncate text-xs font-semibold text-foreground">
+                            {station.petrolTitle}
+                          </span>
+                          <span className="tnum shrink-0 whitespace-nowrap font-mono text-[10px] text-amber-300/80">
+                            {station.pressure}
+                          </span>
                         </span>
                         <span className="mt-0.5 block truncate font-mono text-[10px] text-cyan-300/85">
-                          {station.mobileLayer}
+                          {station.softwareTitle}
                         </span>
                       </span>
                     </button>
@@ -378,35 +409,146 @@ export function DepthRuler({ totalDepth = 800 }: { totalDepth?: number }) {
           </div>
         )}
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="depth-ruler-mobile-sheet"
-          aria-label={`${ruler.title}: ${activeStation?.petrolTitle ?? ""}`}
-          className="press flex items-center gap-2 rounded-full border border-white/15 bg-[#0d1117]/90 px-2.5 py-1.5 text-xs shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-colors hover:border-amber-500/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 motion-reduce:transition-none"
-        >
-          <span
-            ref={mobileDepthRef}
-            data-mobile-depth
-            className="tnum inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-300"
+        {collapsed ? (
+          <div className="flex items-center gap-1 rounded-full border border-white/15 bg-[#0d1117]/92 p-1 shadow-[0_14px_34px_-10px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+            <button
+              type="button"
+              onClick={() => setCollapsed(false)}
+              aria-label={ruler.expandLabel}
+              title={ruler.expandLabel}
+              className="flex max-w-[calc(100vw-8.5rem)] cursor-pointer items-center gap-2 rounded-full px-2 py-1 text-start transition-colors hover:bg-white/[0.05] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 motion-reduce:transition-none"
+            >
+              <span
+                ref={hudDepthRef}
+                data-hud-depth
+                className="tnum inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-amber-500/35 bg-amber-500/15 px-2 py-0.5 font-mono text-[11px] font-semibold text-amber-300"
+              >
+                0 m
+              </span>
+              <span className="truncate text-xs font-medium text-foreground">
+                {displayStation?.petrolTitle ?? ruler.title}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSwitcherOpen((prev) => !prev)}
+              aria-expanded={switcherOpen}
+              aria-controls="depth-ruler-station-sheet"
+              aria-label={ruler.jumpLabel}
+              title={ruler.jumpLabel}
+              className="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-emerald-400 transition-colors hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 motion-reduce:transition-none"
+            >
+              <ChevronUp
+                className={cn(
+                  "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
+                  switcherOpen && "rotate-180",
+                )}
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        ) : (
+          <section
+            aria-label={ruler.title}
+            className={cn(
+              "w-[min(21.5rem,calc(100vw-5.5rem))] sm:w-[22.5rem] rounded-2xl border bg-[#0d1117]/92 p-3 text-start backdrop-blur-xl transition-[border-color,box-shadow] duration-500 motion-reduce:transition-none",
+              stationPulse || previewId
+                ? "border-amber-400/50 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.88),0_0_24px_rgba(245,158,11,0.22)]"
+                : "border-white/15 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.85)]",
+            )}
           >
-            0 m
-          </span>
-          <span className="max-w-[130px] truncate text-xs font-medium text-foreground sm:max-w-[180px]">
-            {activeStation?.petrolTitle ?? ruler.title}
-          </span>
-          <span className="inline-flex items-center gap-0.5 text-emerald-400">
-            <Layers className="size-3.5" aria-hidden="true" />
-            <ChevronUp
-              className={cn(
-                "size-3.5 transition-transform duration-200 motion-reduce:transition-none",
-                mobileOpen && "rotate-180",
-              )}
-              aria-hidden="true"
-            />
-          </span>
-        </button>
+            {/* Top bar: live depth, pressure, flowing status dot, switcher & collapse */}
+            <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-white/10 pb-2">
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+                <span
+                  ref={hudDepthRef}
+                  data-hud-depth
+                  className="tnum inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-amber-500/40 bg-amber-500/15 px-2 py-0.5 font-mono text-[10.5px] font-semibold text-amber-300"
+                >
+                  0 m
+                </span>
+
+                {displayStation && (
+                  <span
+                    title={ruler.pressureLabel}
+                    aria-label={`${ruler.pressureLabel}: ${displayStation.pressure}`}
+                    className="tnum inline-flex shrink-0 items-center whitespace-nowrap rounded-full border border-cyan-400/30 bg-cyan-400/10 px-2 py-0.5 font-mono text-[10px] font-medium text-cyan-200"
+                  >
+                    {displayStation.pressure}
+                  </span>
+                )}
+
+                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-emerald-400/25 bg-emerald-400/10 px-1.5 py-0.5 font-mono text-[9.5px] font-medium text-emerald-300">
+                  <span className="relative flex size-1.5" aria-hidden="true">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
+                    <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
+                  </span>
+                  {ruler.statusFlowing}
+                </span>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setSwitcherOpen((prev) => !prev)}
+                  aria-expanded={switcherOpen}
+                  aria-controls="depth-ruler-station-sheet"
+                  aria-label={ruler.jumpLabel}
+                  title={ruler.jumpLabel}
+                  className="inline-flex size-6 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors hover:border-cyan-400/40 hover:text-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 motion-reduce:transition-none"
+                >
+                  {switcherOpen ? (
+                    <ChevronDown className="size-3.5" aria-hidden="true" />
+                  ) : (
+                    <Layers className="size-3.5" aria-hidden="true" />
+                  )}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSwitcherOpen(false);
+                    setCollapsed(true);
+                  }}
+                  aria-label={ruler.collapseLabel}
+                  title={ruler.collapseLabel}
+                  className="inline-flex size-6 cursor-pointer items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors hover:border-amber-400/40 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 motion-reduce:transition-none"
+                >
+                  <Minimize2 className="size-3" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            {/* Dual Petroleum & Software tracks */}
+            {displayStation && (
+              <div className="mt-2 space-y-2">
+                <div className="rounded-xl border border-amber-500/20 bg-amber-500/[0.06] px-2.5 py-2">
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-400">
+                    <Flame className="size-3 shrink-0" aria-hidden="true" />
+                    <span>{ruler.petrolTag}</span>
+                  </p>
+                  <p className="mt-0.5 text-xs font-semibold text-foreground">
+                    {displayStation.petrolTitle}
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground">
+                    {displayStation.petrolNote}
+                  </p>
+                </div>
+
+                <div className="rounded-xl border border-cyan-400/20 bg-emerald-500/[0.06] px-2.5 py-1.5">
+                  <p className="flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-cyan-300">
+                    <Code2 className="size-3 shrink-0 text-emerald-400" aria-hidden="true" />
+                    <span>{ruler.softwareTag}</span>
+                  </p>
+                  <p className="mt-0.5 font-mono text-[11px] font-medium text-emerald-200/95">
+                    {displayStation.softwareTitle}
+                  </p>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
       </div>
     </>
   );
