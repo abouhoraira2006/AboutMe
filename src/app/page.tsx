@@ -36,11 +36,10 @@ export default function Home() {
         <SkipLink />
         <DepthRuler totalDepth={3400} />
         <Header />
-        {/* Reserve a dedicated 280px start-side corridor on xl+ for the
-            Hassi Messaoud Depth Ruler & Wellbore Schematic so zero cards
-            or paragraphs ever overlap downhole equipment. */}
-        <div className="relative z-10 flex flex-1 flex-col xl:ps-[280px]">
-          <main id="main" className="flex-1 space-y-6 pb-8 sm:space-y-10 sm:pb-14">
+        {/* Shift content 280px clear of the Side Corridor only when
+            wellMode === "side" on xl+ (via .well-content-shift). */}
+        <div className="well-content-shift relative z-10 flex flex-1 flex-col transition-[padding] duration-300">
+          <main id="main" className="relative z-10 flex-1 space-y-6 pb-8 sm:space-y-10 sm:pb-14">
             <Hero />
             <About />
             <Projects />

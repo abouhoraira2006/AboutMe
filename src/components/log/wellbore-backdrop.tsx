@@ -1,7 +1,11 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { cn } from "@/lib/utils";
 import { useLocale } from "@/components/site/providers";
+import { WellboreSchematic } from "@/components/log/wellbore-schematic";
+
+type WellMode = "backdrop" | "side" | "hidden";
 
 type WellboreLabels = {
   surface: string;
@@ -89,15 +93,24 @@ const PERFORATION_X = [420, 495, 570, 645, 720, 795, 870, 945];
  *   anticline reservoir (`~3,400 m · Pr 355 bar`).
  */
 export function WellboreBackdrop() {
-  const { locale, t } = useLocale();
+  const localeCtx = useLocale() as ReturnType<typeof useLocale> & {
+    wellMode?: WellMode;
+  };
+  const { locale, t } = localeCtx;
+  const wellMode: WellMode = localeCtx.wellMode ?? "backdrop";
+
   const rootRef = useRef<HTMLDivElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
 
   const labels: WellboreLabels = {
     ...FALLBACK_WELLBORE[locale],
     ...((t as { wellbore?: Partial<WellboreLabels> }).wellbore ?? {}),
   };
+  const stations = t.depthRuler.stations;
 
   useEffect(() => {
+    if (wellMode === "hidden") return;
     let raf = 0;
 
     const update = () => {
@@ -117,6 +130,31 @@ export function WellboreBackdrop() {
       if (root.dataset.zone !== nextZone) {
         root.dataset.zone = nextZone;
       }
+
+      if (stations.length > 0) {
+        let nextIndex = 0;
+        const nearBottom =
+          maxScroll > 0 &&
+          window.scrollY + window.innerHeight >= doc.scrollHeight - 24;
+
+        if (nearBottom) {
+          nextIndex = stations.length - 1;
+        } else {
+          const anchorY = window.innerHeight * 0.35;
+          for (let i = 0; i < stations.length; i++) {
+            const el = document.getElementById(stations[i].sectionId);
+            if (!el) continue;
+            if (el.getBoundingClientRect().top <= anchorY) {
+              nextIndex = i;
+            }
+          }
+        }
+
+        if (nextIndex !== activeIndexRef.current) {
+          activeIndexRef.current = nextIndex;
+          setActiveIndex(nextIndex);
+        }
+      }
     };
 
     const onScroll = () => {
@@ -131,7 +169,11 @@ export function WellboreBackdrop() {
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [stations, wellMode]);
+
+  if (wellMode === "hidden") {
+    return null;
+  }
 
   return (
     <div
@@ -278,7 +320,23 @@ export function WellboreBackdrop() {
       </div>
 
       {/* ================================================================
-          2. FORMATION HORIZON DEPTH MARKERS (opposite 280px corridor)
+          2. CENTERED BACKGROUND WELLBORE ("backdrop" mode, & < xl mobile)
+         ================================================================ */}
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-y-0 left-1/2 w-[210px] -translate-x-1/2 opacity-[0.42] sm:w-[240px]",
+          wellMode === "side" && "xl:hidden",
+        )}
+      >
+        <WellboreSchematic
+          variant="backdrop"
+          activeIndex={activeIndex}
+          labels={labels}
+        />
+      </div>
+
+      {/* ================================================================
+          3. FORMATION HORIZON DEPTH MARKERS
          ================================================================ */}
       <div className="hidden md:block">
         <HorizonMarker
@@ -380,8 +438,14 @@ export function WellboreBackdrop() {
         </svg>
 
         {/* Subsurface completion cross-section aligned over the content area
-            (offset by xl:ms-[280px] so it never collides with DepthRuler). */}
-        <div className="relative mx-auto h-full max-w-5xl xl:ms-[280px] xl:max-w-none xl:px-12">
+            (.well-content-shift shifts cleanly 280px only when wellMode === "side" on xl+). */}
+        <div
+          className={cn(
+            "relative mx-auto h-full max-w-5xl transition-[padding] duration-300",
+            wellMode === "side" &&
+              "well-content-shift xl:max-w-none xl:px-12",
+          )}
+        >
           <svg
             viewBox="0 0 1120 340"
             preserveAspectRatio="xMidYMax meet"

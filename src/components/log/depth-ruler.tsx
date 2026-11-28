@@ -1,10 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronUp, Code2, Flame, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocale } from "@/components/site/providers";
 import { WellboreSchematic } from "@/components/log/wellbore-schematic";
+
+type WellMode = "backdrop" | "side" | "hidden";
 
 const STATION_OFFSETS = [6, 24, 48, 70, 90];
 
@@ -20,49 +21,33 @@ function formatDepth(depth: number): string {
   return depth.toLocaleString("en-US");
 }
 
-function cardVerticalClass(index: number): string {
-  if (index <= 0) return "top-12";
-  if (index === 1) return "top-[24%] -translate-y-1/2";
-  if (index === 2) return "top-[48%] -translate-y-1/2";
-  if (index === 3) return "top-[70%] -translate-y-1/2";
-  return "bottom-4";
-}
-
 /**
- * Dedicated 280px Hassi Messaoud Wellbore & Depth Ruler Corridor (`xl+`) +
- * compact mobile quick-jump pill (`< xl`).
+ * Unobstructed Hassi Messaoud Depth Ruler & Wellbore Corridor (`wellMode === "side"`
+ * on `xl+`) + slim `3px` scroll progress edge (`"backdrop"` on all viewports,
+ * `"side"` on `< xl`). Returns `null` when `wellMode === "hidden"`.
  *
- * - Desktop (`xl+`): fixed `start-0 w-[280px]` corridor (LTR & RTL safe via
- *   logical CSS) housing the `w-16` depth ruler (`0 m`..`3,400 m`), the
- *   `<WellboreSchematic />` completion diagram, and an inline dark-glass
- *   station card (`w-[186px]`) that appears beside the active station inside
- *   the corridor and auto-transitions as you scroll past each zone.
- * - Mobile (`< xl`): 3px gradient progress edge + compact bottom-start pill
- *   (`1,750 m · 235 bar`) toggling the 5-station quick-jump sheet on tap.
+ * All overlapping inline cards and mobile floating pills have been removed so
+ * telemetry lives solely in the 1-line Top Telemetry Strip under the Header.
  */
 export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
-  const { locale, t } = useLocale();
+  const localeCtx = useLocale() as ReturnType<typeof useLocale> & {
+    wellMode?: WellMode;
+  };
+  const { t } = localeCtx;
+  const wellMode: WellMode = localeCtx.wellMode ?? "backdrop";
+
   const ruler = t.depthRuler;
   const stations = ruler.stations;
   const resolvedTotalDepth =
     Math.max(totalDepth, stations[stations.length - 1]?.depth ?? 0) || 3400;
 
-  const fieldLabel =
-    (ruler as { fieldLabel?: string }).fieldLabel ??
-    (locale === "ar"
-      ? "حاسي مسعود · مكمن الكامبري Ra"
-      : "Hassi Messaoud · Cambrian Ra");
-
   const [activeId, setActiveId] = useState<string>(
     () => stations[0]?.id ?? "top",
   );
   const [previewId, setPreviewId] = useState<string | null>(null);
-  const [dismissedId, setDismissedId] = useState<string | null>(null);
-  const [switcherOpen, setSwitcherOpen] = useState(false);
 
   const chipRef = useRef<HTMLDivElement>(null);
   const fillRef = useRef<HTMLDivElement>(null);
-  const mobileRootRef = useRef<HTMLDivElement>(null);
   const activeIdRef = useRef(activeId);
 
   useEffect(() => {
@@ -70,6 +55,7 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
   }, [activeId]);
 
   useEffect(() => {
+    if (wellMode === "hidden") return;
     let raf = 0;
 
     const update = () => {
@@ -120,7 +106,6 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
         if (nextId !== activeIdRef.current) {
           activeIdRef.current = nextId;
           setActiveId(nextId);
-          setDismissedId(null);
         }
       }
     };
@@ -137,34 +122,10 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
       window.removeEventListener("resize", onScroll);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [resolvedTotalDepth, stations]);
-
-  useEffect(() => {
-    if (!switcherOpen) return;
-
-    const onPointerDown = (e: PointerEvent) => {
-      const root = mobileRootRef.current;
-      if (root && !root.contains(e.target as Node)) {
-        setSwitcherOpen(false);
-      }
-    };
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setSwitcherOpen(false);
-    };
-
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [switcherOpen]);
+  }, [resolvedTotalDepth, stations, wellMode]);
 
   const jumpToStation = useCallback((sectionId: string, id: string) => {
-    setSwitcherOpen(false);
     setPreviewId(null);
-    setDismissedId(null);
     if (id !== activeIdRef.current) {
       activeIdRef.current = id;
       setActiveId(id);
@@ -182,25 +143,38 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
     });
   }, []);
 
+  if (wellMode === "hidden") {
+    return null;
+  }
+
+  if (wellMode === "backdrop") {
+    return (
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-y-0 start-0 z-30 w-[3px] bg-white/[0.06]"
+      >
+        <div
+          ref={fillRef}
+          className="w-full bg-gradient-to-b from-cyan-400 via-emerald-400 to-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.45)]"
+          style={{ height: "0%" }}
+        />
+      </div>
+    );
+  }
+
   const activeIndex = Math.max(
     0,
     stations.findIndex((station) => station.id === activeId),
   );
-  const activeStation = stations[activeIndex] ?? stations[0];
-
   const previewIndex = previewId
     ? stations.findIndex((station) => station.id === previewId)
     : -1;
   const displayIndex = previewIndex >= 0 ? previewIndex : activeIndex;
-  const displayStation = stations[displayIndex] ?? activeStation;
-  const isCardOpen =
-    Boolean(displayStation) &&
-    (previewId !== null || dismissedId !== displayStation?.id);
 
   return (
     <>
       {/* ====================================================================
-          DESKTOP 280px WELLBORE & DEPTH RULER CORRIDOR (xl+)
+          DESKTOP 280px UNOBSTRUCTED WELLBORE & DEPTH RULER CORRIDOR (xl+)
          ==================================================================== */}
       <aside
         aria-label={ruler.title}
@@ -321,9 +295,10 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
           </div>
         </nav>
 
-        {/* Right/end wellbore schematic column + auto-appearing inline station card */}
+        {/* Right/end wellbore schematic column */}
         <div className="absolute inset-y-0 start-16 end-0">
           <WellboreSchematic
+            variant="corridor"
             activeIndex={displayIndex}
             labels={t.wellbore}
             onSelectStation={(idx) => {
@@ -331,86 +306,11 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
               if (target) jumpToStation(target.sectionId, target.id);
             }}
           />
-
-          {/* Auto-appearing Inline Station Card (w-[186px] strictly inside 280px corridor) */}
-          {displayStation && (
-            <section
-              aria-label={`${formatDepth(displayStation.depth)} m — ${displayStation.petrolTitle}`}
-              aria-hidden={!isCardOpen}
-              className={cn(
-                "absolute end-2 z-20 w-[186px] rounded-xl border border-amber-400/35 bg-[#0a0e15]/92 p-2.5 text-start shadow-[0_14px_32px_-8px_rgba(0,0,0,0.88),0_0_18px_rgba(245,158,11,0.14)] backdrop-blur-md transition-all duration-300 motion-reduce:transition-none",
-                cardVerticalClass(displayIndex),
-                isCardOpen
-                  ? "pointer-events-auto translate-x-0 scale-100 opacity-100"
-                  : "pointer-events-none scale-95 opacity-0",
-              )}
-            >
-              {/* Depth + Pressure + close button */}
-              <div className="flex items-center justify-between gap-1 border-b border-white/10 pb-1.5">
-                <span className="tnum whitespace-nowrap font-mono text-[10px] font-semibold text-amber-300">
-                  {formatDepth(displayStation.depth)} m ·{" "}
-                  <span className="text-cyan-200">{displayStation.pressure}</span>
-                </span>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setPreviewId(null);
-                    setDismissedId(displayStation.id);
-                  }}
-                  tabIndex={isCardOpen ? 0 : -1}
-                  aria-label={ruler.collapseLabel}
-                  title={ruler.collapseLabel}
-                  className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded text-muted-foreground transition-colors hover:bg-white/10 hover:text-foreground focus-visible:outline-2 focus-visible:outline-cyan-400"
-                >
-                  <X className="size-3" aria-hidden="true" />
-                </button>
-              </div>
-
-              {/* Field context & live status */}
-              <div className="mt-1.5 flex items-center justify-between gap-1">
-                <span className="truncate font-mono text-[8.5px] text-muted-foreground">
-                  {fieldLabel}
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-mono text-[8.5px] text-emerald-300">
-                  <span className="size-1.5 rounded-full bg-emerald-400" />
-                  {ruler.statusFlowing}
-                </span>
-              </div>
-
-              {/* Petroleum Production Track */}
-              <div className="mt-1.5 rounded-lg border border-amber-500/20 bg-amber-500/[0.07] px-2 py-1.5">
-                <p className="flex items-center gap-1 font-mono text-[8.5px] font-semibold uppercase tracking-wider text-amber-400">
-                  <Flame className="size-2.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{ruler.petrolTag}</span>
-                </p>
-                <p className="mt-0.5 text-[11px] font-semibold leading-tight text-foreground">
-                  {displayStation.petrolTitle}
-                </p>
-                <p className="mt-0.5 text-[9.5px] leading-snug text-muted-foreground">
-                  {displayStation.petrolNote}
-                </p>
-              </div>
-
-              {/* Software Engineering Track */}
-              <div className="mt-1.5 rounded-lg border border-cyan-400/20 bg-emerald-500/[0.06] px-2 py-1.5">
-                <p className="flex items-center gap-1 font-mono text-[8.5px] font-semibold uppercase tracking-wider text-cyan-300">
-                  <Code2
-                    className="size-2.5 shrink-0 text-emerald-400"
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{ruler.softwareTag}</span>
-                </p>
-                <p className="mt-0.5 font-mono text-[10px] font-medium leading-tight text-emerald-200/95">
-                  {displayStation.softwareTitle}
-                </p>
-              </div>
-            </section>
-          )}
         </div>
       </aside>
 
       {/* ====================================================================
-          MOBILE (< xl): Slim 3px gradient progress track + unobtrusive pill
+          MOBILE (< xl): Slim 3px gradient progress edge
          ==================================================================== */}
       <div
         aria-hidden="true"
@@ -421,111 +321,6 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
           className="w-full bg-gradient-to-b from-cyan-400 via-emerald-400 to-amber-500 shadow-[0_0_8px_rgba(245,158,11,0.45)]"
           style={{ height: "0%" }}
         />
-      </div>
-
-      <div
-        ref={mobileRootRef}
-        className="fixed bottom-5 start-4 z-[70] xl:hidden"
-      >
-        {switcherOpen && (
-          <div
-            id="depth-ruler-station-sheet"
-            role="dialog"
-            aria-label={ruler.title}
-            className="absolute bottom-full start-0 mb-2 w-[min(21rem,calc(100vw-2rem))] rounded-2xl border border-white/15 bg-[#0d1117]/95 p-2 shadow-[0_20px_48px_-12px_rgba(0,0,0,0.88)] backdrop-blur-xl"
-          >
-            <div className="flex items-center justify-between gap-2 px-2 py-1.5">
-              <div className="min-w-0">
-                <p className="truncate font-mono text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">
-                  {ruler.title}
-                </p>
-                <p className="truncate font-mono text-[9.5px] text-cyan-300/80">
-                  {fieldLabel}
-                </p>
-              </div>
-              <span className="tnum shrink-0 whitespace-nowrap font-mono text-[10px] text-amber-400/90">
-                0 – {formatDepth(resolvedTotalDepth)} m
-              </span>
-            </div>
-
-            <ul className="mt-1 space-y-1">
-              {stations.map((station) => {
-                const isActive = station.id === activeId;
-                return (
-                  <li key={station.id}>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        jumpToStation(station.sectionId, station.id)
-                      }
-                      aria-current={isActive ? "location" : undefined}
-                      className={cn(
-                        "flex w-full cursor-pointer items-start gap-2.5 rounded-xl border px-2.5 py-2 text-start transition-colors duration-150 motion-reduce:transition-none",
-                        isActive
-                          ? "border-amber-500/45 bg-amber-500/12"
-                          : "border-transparent hover:border-white/10 hover:bg-white/[0.04]",
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          "tnum mt-0.5 shrink-0 whitespace-nowrap rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-semibold",
-                          isActive
-                            ? "border-amber-400/50 bg-amber-400/15 text-amber-300"
-                            : "border-white/10 bg-white/[0.04] text-muted-foreground",
-                        )}
-                      >
-                        {formatDepth(station.depth)} m
-                      </span>
-                      <span className="min-w-0 flex-1">
-                        <span className="flex items-center justify-between gap-2">
-                          <span className="truncate text-xs font-semibold text-foreground">
-                            {station.petrolTitle}
-                          </span>
-                          <span className="tnum shrink-0 whitespace-nowrap font-mono text-[10px] text-amber-300/85">
-                            {station.pressure}
-                          </span>
-                        </span>
-                        <span className="mt-0.5 block truncate text-[10.5px] text-muted-foreground">
-                          {station.petrolNote}
-                        </span>
-                        <span className="mt-0.5 block truncate font-mono text-[10px] text-emerald-300/85">
-                          {station.softwareTitle}
-                        </span>
-                      </span>
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
-
-        {activeStation && (
-          <button
-            type="button"
-            onClick={() => setSwitcherOpen((prev) => !prev)}
-            aria-expanded={switcherOpen}
-            aria-controls="depth-ruler-station-sheet"
-            aria-label={`${ruler.jumpLabel}: ${formatDepth(activeStation.depth)} m · ${activeStation.pressure}`}
-            className="inline-flex cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-[#0d1117]/92 px-3 py-1.5 font-mono text-[11px] font-semibold text-amber-300 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.85)] backdrop-blur-xl transition-colors hover:border-amber-400/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 motion-reduce:transition-none"
-          >
-            <span className="relative flex size-1.5 shrink-0" aria-hidden="true">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75 motion-reduce:animate-none" />
-              <span className="relative inline-flex size-1.5 rounded-full bg-emerald-400" />
-            </span>
-            <span className="tnum whitespace-nowrap">
-              {formatDepth(activeStation.depth)} m ·{" "}
-              <span className="text-cyan-200">{activeStation.pressure}</span>
-            </span>
-            <ChevronUp
-              className={cn(
-                "size-3.5 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none",
-                switcherOpen && "rotate-180",
-              )}
-              aria-hidden="true"
-            />
-          </button>
-        )}
       </div>
     </>
   );

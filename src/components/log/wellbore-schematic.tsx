@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { useLocale } from "@/components/site/providers";
 import { cn } from "@/lib/utils";
 
@@ -105,13 +106,21 @@ export function WellboreSchematic({
   activeIndex = 0,
   labels,
   onSelectStation,
+  variant = "corridor",
 }: {
   activeIndex?: number;
   labels?: Partial<WellboreLabels>;
   onSelectStation?: (stationIndex: number) => void;
+  variant?: "corridor" | "backdrop";
 }) {
   const { locale } = useLocale();
   const l = resolveLabels(labels, locale);
+  const isBackdrop = variant === "backdrop";
+  const rawUid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const cementId = `wb-cement-${rawUid}`;
+  const dotsId = `wb-dots-${rawUid}`;
+  const glowId = `wb-glow-${rawUid}`;
+  const boreId = `wb-bore-${rawUid}`;
 
   const labelItems: LabelItem[] = [
     { id: "xmas", text: l.xmasTree, topPct: 3.2, stationIndex: 0, tone: "emerald" },
@@ -136,7 +145,13 @@ export function WellboreSchematic({
   const zone4 = activeIndex === 4;
 
   return (
-    <div className="relative h-full w-full overflow-hidden select-none">
+    <div
+      aria-hidden={isBackdrop || undefined}
+      className={cn(
+        "relative h-full w-full overflow-hidden select-none",
+        isBackdrop && "pointer-events-none",
+      )}
+    >
       {/* Scoped reduced-motion-safe upward hydrocarbon flow animation */}
       <style>{`
         @keyframes wbFlowRise {
@@ -177,7 +192,7 @@ export function WellboreSchematic({
           <defs>
             {/* Cement sheath diagonal hatching */}
             <pattern
-              id="wb-cement-hatch"
+              id={cementId}
               width="6"
               height="8"
               patternUnits="userSpaceOnUse"
@@ -191,7 +206,7 @@ export function WellboreSchematic({
 
             {/* Cambrian Ra porous sandstone reservoir fill */}
             <pattern
-              id="wb-reservoir-dots"
+              id={dotsId}
               width="12"
               height="14"
               patternUnits="userSpaceOnUse"
@@ -201,13 +216,13 @@ export function WellboreSchematic({
               <circle cx="5" cy="11" r="0.8" fill="rgba(217,119,6,0.42)" />
             </pattern>
 
-            <linearGradient id="wb-reservoir-glow" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={glowId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="rgba(245,158,11,0.04)" />
               <stop offset="35%" stopColor="rgba(245,158,11,0.18)" />
               <stop offset="100%" stopColor="rgba(217,119,6,0.28)" />
             </linearGradient>
 
-            <linearGradient id="wb-tubing-bore" x1="0" y1="0" x2="0" y2="1">
+            <linearGradient id={boreId} x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="rgba(16,185,129,0.16)" />
               <stop offset="50%" stopColor="rgba(34,211,238,0.12)" />
               <stop offset="100%" stopColor="rgba(245,158,11,0.24)" />
@@ -257,14 +272,14 @@ export function WellboreSchematic({
             width="108"
             height="160"
             rx="4"
-            fill="url(#wb-reservoir-glow)"
+            fill={`url(#${glowId})`}
           />
           <rect
             x="2"
             y="840"
             width="108"
             height="160"
-            fill="url(#wb-reservoir-dots)"
+            fill={`url(#${dotsId})`}
             opacity={zone4 ? 0.95 : 0.72}
           />
           <line
@@ -279,20 +294,20 @@ export function WellboreSchematic({
 
           {/* ================= CEMENT SHEATHS ================= */}
           {/* 13-3/8" Surface Casing cement (11%–24%) */}
-          <rect x="16" y="110" width="6" height="130" fill="url(#wb-cement-hatch)" />
-          <rect x="90" y="110" width="6" height="130" fill="url(#wb-cement-hatch)" />
+          <rect x="16" y="110" width="6" height="130" fill={`url(#${cementId})`} />
+          <rect x="90" y="110" width="6" height="130" fill={`url(#${cementId})`} />
 
           {/* 9-5/8" Intermediate Casing cement (24%–52%) */}
-          <rect x="26" y="240" width="6" height="280" fill="url(#wb-cement-hatch)" />
-          <rect x="80" y="240" width="6" height="280" fill="url(#wb-cement-hatch)" />
+          <rect x="26" y="240" width="6" height="280" fill={`url(#${cementId})`} />
+          <rect x="80" y="240" width="6" height="280" fill={`url(#${cementId})`} />
 
           {/* 7" Production Casing cement (52%–76%) */}
-          <rect x="35" y="520" width="5" height="240" fill="url(#wb-cement-hatch)" />
-          <rect x="72" y="520" width="5" height="240" fill="url(#wb-cement-hatch)" />
+          <rect x="35" y="520" width="5" height="240" fill={`url(#${cementId})`} />
+          <rect x="72" y="520" width="5" height="240" fill={`url(#${cementId})`} />
 
           {/* 4-1/2" Production Liner cement (76%–95%) */}
-          <rect x="40" y="760" width="4" height="190" fill="url(#wb-cement-hatch)" />
-          <rect x="68" y="760" width="4" height="190" fill="url(#wb-cement-hatch)" />
+          <rect x="40" y="760" width="4" height="190" fill={`url(#${cementId})`} />
+          <rect x="68" y="760" width="4" height="190" fill={`url(#${cementId})`} />
 
           {/* ================= TELESCOPING CASINGS ================= */}
           {/* 13-3/8" Surface Casing (9%–24%, starts inside wellhead) */}
@@ -402,7 +417,7 @@ export function WellboreSchematic({
 
           {/* ================= 3-1/2" PRODUCTION TUBING ================= */}
           {/* Tubing internal hydrocarbon bore */}
-          <rect x="51" y="92" width="10" height="690" fill="url(#wb-tubing-bore)" />
+          <rect x="51" y="92" width="10" height="690" fill={`url(#${boreId})`} />
           {/* Tubing string walls (9%–78% down through packer into tailpipe) */}
           <line
             x1="50.5"
@@ -848,13 +863,20 @@ export function WellboreSchematic({
           4. COMPACT ENGINEERING LABELS (start-[114px] end-1.5, zero overlap)
          ==================================================================== */}
       <div
-        aria-hidden={!onSelectStation || undefined}
+        aria-hidden={isBackdrop || !onSelectStation || undefined}
         className="pointer-events-none absolute inset-y-0 start-[114px] end-1.5"
       >
         {labelItems.map((item) => {
           const isActive = item.stationIndex === activeIndex;
-          const toneClass =
-            item.tone === "amber"
+          const toneClass = isBackdrop
+            ? item.tone === "amber"
+              ? "border-amber-500/20 bg-[#07090d]/45 text-amber-300/75"
+              : item.tone === "emerald"
+                ? "border-emerald-400/20 bg-[#07090d]/45 text-emerald-300/75"
+                : item.tone === "cyan"
+                  ? "border-cyan-400/20 bg-[#07090d]/45 text-cyan-300/75"
+                  : "border-white/10 bg-[#07090d]/45 text-muted-foreground/75"
+            : item.tone === "amber"
               ? isActive
                 ? "border-amber-400/50 bg-amber-500/15 text-amber-200"
                 : "border-amber-500/20 bg-[#0d1117]/70 text-amber-300/80"
@@ -879,6 +901,8 @@ export function WellboreSchematic({
                   ? "bg-cyan-400/45"
                   : "bg-white/25";
 
+          const canInteract = Boolean(onSelectStation) && !isBackdrop;
+
           return (
             <div
               key={item.id}
@@ -886,10 +910,10 @@ export function WellboreSchematic({
               className="absolute inset-x-0 flex -translate-y-1/2 items-center gap-1"
             >
               <span className={cn("h-px w-2 shrink-0", leaderColor)} />
-              {onSelectStation ? (
+              {canInteract ? (
                 <button
                   type="button"
-                  onClick={() => onSelectStation(item.stationIndex)}
+                  onClick={() => onSelectStation?.(item.stationIndex)}
                   className={cn(
                     "pointer-events-auto max-w-full cursor-pointer truncate rounded border px-1.5 py-0.5 text-start font-mono text-[9px] font-medium leading-none transition-colors duration-200 hover:border-amber-400/60 hover:text-amber-200 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-cyan-400 motion-reduce:transition-none",
                     toneClass,
@@ -900,7 +924,8 @@ export function WellboreSchematic({
               ) : (
                 <span
                   className={cn(
-                    "max-w-full truncate rounded border px-1.5 py-0.5 text-start font-mono text-[9px] font-medium leading-none transition-colors duration-200 motion-reduce:transition-none",
+                    "max-w-full truncate rounded border px-1.5 py-0.5 text-start font-mono font-medium leading-none transition-colors duration-200 motion-reduce:transition-none",
+                    isBackdrop ? "text-[8.5px]" : "text-[9px]",
                     toneClass,
                   )}
                 >
