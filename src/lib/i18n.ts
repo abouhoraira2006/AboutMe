@@ -216,7 +216,6 @@ const en = {
   },
   footer: {
     thanks: "Thanks for visiting",
-    built: "Built with Next.js and Tailwind CSS",
     rights: "All rights reserved.",
   },
 };
@@ -226,8 +225,8 @@ export type Dictionary = typeof en;
 const ar: Dictionary = {
   skip: "تخطَّ إلى المحتوى",
   loader: "جارٍ تحميل الملف الشخصي",
-  brand: "حامي",
-  name: "أبو هريرة حامي",
+  brand: "حمي",
+  name: "أبو هريرة حمي",
   nav: {
     about: "نبذة",
     projects: "المشاريع",
@@ -273,7 +272,7 @@ const ar: Dictionary = {
         cmd: "whoami",
         label: "نبذة",
         lines: [
-          "أبو هريرة حامي — مطور تطبيقات جوال وويب",
+          "أبو هريرة حمي — مطور تطبيقات جوال وويب",
           "التخصص : طالب هندسة إنتاج النفط والغاز",
           "النظام : Linux نظام عمل يومي (+4 سنوات)",
           "التركيز : React Native و Python/Django والذكاء الاصطناعي وتصميم UI",
@@ -329,7 +328,7 @@ const ar: Dictionary = {
     label: "01",
     kicker: "الهندسة والبرمجيات",
     title: "نبذة عني",
-    p1: "أنا أبو هريرة حامي، طالب في هندسة إنتاج النفط والغاز ومطور تطبيقات جوال بـ React Native، مع تطبيق منشور فعليا على متجر Google Play.",
+    p1: "أنا أبو هريرة حمي، طالب في هندسة إنتاج النفط والغاز ومطور تطبيقات جوال بـ React Native، مع تطبيق منشور فعليا على متجر Google Play.",
     p2: "أمتد عبر طبقات التطوير لبناء خدمات خلفية بـ Python وDjango وواجهات REST، وتطوير واجهات سطح مكتب ومتعددة المنصات بـ KivyMD وQt5، مع استخدام Git/GitHub وأساسيات Java وC# وDart وFlutter. أعتمد على Linux نظاما يوميا منذ أكثر من أربع سنوات، وأركّز على تصميم واجهات متمحور حول المستخدم وتوظيف الذكاء الاصطناعي عمليا.",
     highlightsTitle: "نقاط القوة",
     highlights: [
@@ -414,7 +413,6 @@ const ar: Dictionary = {
   },
   footer: {
     thanks: "شكرا لزيارتك",
-    built: "مبني بـ Next.js و Tailwind CSS",
     rights: "جميع الحقوق محفوظة.",
   },
 };

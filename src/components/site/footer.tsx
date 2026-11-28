@@ -40,19 +40,16 @@ export function Footer() {
       <div aria-hidden className="page-mist" />
       <div
         className="
-          relative z-10 mx-auto flex max-w-5xl flex-col items-center gap-5 px-5
-          py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] sm:px-8
+          relative z-10 mx-auto flex max-w-5xl flex-col items-center gap-3 px-5
+          py-10 pb-[max(2.5rem,env(safe-area-inset-bottom))] text-center sm:px-8
         "
       >
         <p className="font-mono text-[12px] font-medium uppercase tracking-[0.18em] text-amber-400/80">
           {t.footer.thanks}
         </p>
-        <div className="flex w-full flex-col items-center gap-3 text-center sm:flex-row sm:justify-between">
-          <p className="text-sm text-foreground/85">
-            © {new Date().getFullYear()} {t.name}. {t.footer.rights}
-          </p>
-          <p className="text-[12px] text-muted-foreground">{t.footer.built}</p>
-        </div>
+        <p className="text-sm text-foreground/85">
+          © {new Date().getFullYear()} {t.name}. {t.footer.rights}
+        </p>
       </div>
       <div aria-hidden className="page-mist-veil" />
     </footer>

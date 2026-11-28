@@ -729,173 +729,8 @@ html[data-fog-live] .vanta-host {
   mask-image: linear-gradient(90deg, transparent, black 13%, black 87%, transparent);
 }
 
-/* ------------------------------------------------------------------ *
- * App loader. Present in the markup but only ever displayed when JS
- * runs (html.js, set by the boot script before first paint), so a
- * no-JS visitor sees the page immediately. The layer is TRANSPARENT:
- * the living fog initializes and renders behind it while the React
- * component waits for hydration, fonts, and the scene's first real
- * frame (all capped), so loading IS watching the fog come alive
- * through a Liquid Glass capsule - no placeholder image, no post-load
- * background swap, ever. On release it dissolves (scale + opacity; a
- * blur would make it a backdrop root and switch the capsule's glass
- * off mid-dissolve), and only AFTER the dissolve finishes does
- * data-app-ready arrive (see app-loader.tsx), lifting the site shell
- * below. The moment data-app-ready exists a non-exiting loader is
- * hidden by CSS too, so even a dead hydration can never trap the
- * visitor.
- * ------------------------------------------------------------------ */
-
-/* The veil itself: while the loader is on screen the page's CONTENT is
-   fully hidden (not just covered). visibility (not opacity) means the
-   subtree is skipped at paint time, so the browser rasterizes ZERO
-   glass panels and lenses during the entire wait - that is the
-   resource win, because glass rasters over the living fog are what
-   loading time is spent on. What stays visible is everything OUTSIDE
-   the shell: the fog scene, the pointer aura, the grain, and the
-   capsule - the loader's backdrop is the real, already-moving
-   background. */
-html.js:not([data-app-ready]) .site-shell {
-  visibility: hidden;
-}
-
-#app-loader {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  display: none;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  /* NOT a curtain: fully transparent, so the living fog (already
-     initializing behind it) renders in full view during the wait. The
-     pointer still moves the fog; the layer only carries the capsule. */
-  background-color: transparent;
-}
-
-html.js #app-loader {
-  display: flex;
-}
-
-/* Reduced-motion visitors never see the loader at all: the React skip
-   only runs after hydration, but this CSS holds from first paint, so
-   nobody watches letter animations they asked the OS to remove. */
-@media (prefers-reduced-motion: reduce) {
-  html.js #app-loader {
-    display: none;
-  }
-}
-
-/* The loader content itself is a Liquid Glass capsule: the site's
-   material (frost, refraction, specular edge glint) previewed while
-   the fog comes alive behind it. */
-.loader-capsule {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.1rem;
-  border-radius: 28px;
-  padding: 2rem 2.9rem;
-}
-
-.loader-wordmark {
-  display: flex;
-  align-items: center;
-  font-family: var(--ff-display);
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-/* First visits in Arabic: the SSR'd wordmark is Latin (the server
-   cannot know the visitor's locale), so hold it invisible until React
-   hydrates with the real, joined Arabic wordmark (data-hydrated is set
-   by the loader's first effect; data-lang-ar by the pre-paint locale
-   bootstrap). Without this, the capsule would flash "HAMMI" before
-   turning into "حامي". The capsule, progress, and fog stay visible. */
-html.js[data-lang-ar]:not([data-hydrated]) .loader-wordmark {
-  visibility: hidden;
-}
-
-/* Dead-hydration safety: once the page is released, a loader that is
-   not animating out has no reason to exist. The exiting element is
-   spared so the dissolve can play; everything else is cut immediately. */
-html[data-app-ready] #app-loader:not([data-exiting]) {
-  display: none !important;
-}
-
-/* Each letter materializes out of a blur, staggered left to right,
-   like the page itself will a moment later. */
-.loader-letter {
-  display: inline-block;
-  animation: loader-letter-in 0.55s var(--ease-out) both;
-  animation-delay: var(--letter-d, 0ms);
-}
-
-@keyframes loader-letter-in {
-  from {
-    opacity: 0;
-    translate: 0 12px;
-    filter: blur(8px);
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    filter: blur(0);
-  }
-}
-
-.loader-track {
-  width: 10rem;
-  height: 0.25rem;
-  border-radius: 9999px;
-  background-color: rgb(120 120 128 / 0.2);
-  overflow: hidden;
-}
-
-/* Scale (not width) drives the fill so the bar animates off-layout.
-   The component writes `scale: <progress> 1` inline. */
-.loader-fill {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-  background-image: linear-gradient(90deg, var(--grad-a), var(--grad-c));
-  transform-origin: left center;
-  transition: scale 0.32s var(--ease-out);
-}
-
-#app-loader[data-exiting="true"] {
-  /* 0.36s: the dissolve completes before the shell lifts (the React
-     side waits 400ms), and a shorter exit keeps the whole reveal
-     sequence feeling immediate. */
-  animation: loader-exit 0.36s var(--ease-out) forwards;
-  pointer-events: none;
-}
-
-/* Exit WITHOUT filter: a blur on the loader would make it a backdrop
-   root and switch the capsule's glass material off mid-dissolve (the
-   exact failure mode the material forbids). Opacity + scale alone
-   reads as the material departing just as well. */
-@keyframes loader-exit {
-  to {
-    opacity: 0;
-    scale: 1.045;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .loader-fill {
-    transition: none;
-  }
-  #app-loader[data-exiting="true"] {
-    animation: loader-exit-fade 0.16s ease forwards;
-  }
-}
-
-@keyframes loader-exit-fade {
-  to {
-    opacity: 0;
-  }
+.site-shell {
+  visibility: visible;
 }
 
 /* ------------------------------------------------------------------ *
@@ -987,11 +822,6 @@ html[lang="ar"] .leading-normal {
  * (see glass-fog). The hero name (.entrance-fog, not glass) is the one
  * element that materializes out of a literal blur with a halo glow.
  * ------------------------------------------------------------------ */
-html.js:not([data-app-ready]) .entrance {
-  opacity: 0;
-  transform: perspective(1000px) translateY(var(--enter-y, 12px)) rotateX(5deg);
-}
-
 html.js[data-app-ready] .entrance {
   animation: entrance-rise 0.62s var(--ease-out) backwards;
   animation-delay: var(--enter-d, 0ms);
@@ -1018,10 +848,6 @@ html.js[data-app-ready] .entrance {
    over background-clipped gradient text), breathing out of a stronger
    glow on arrival and then resting as the permanent halo that hugs
    the name. */
-html.js:not([data-app-ready]) .entrance-fog {
-  filter: blur(16px);
-}
-
 html.js[data-app-ready] .entrance-fog {
   animation:
     entrance-rise 0.7s var(--ease-out) backwards,

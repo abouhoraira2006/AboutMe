@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
 import { ThemeProvider } from "next-themes";
-import { AppLoader } from "@/components/site/app-loader";
 import { LocaleProvider } from "@/components/site/providers";
 import { ACTIVE_THEME, themeCssVars } from "@/config/theme";
 
@@ -110,25 +109,14 @@ export const viewport: Viewport = {
 };
 
 /* Runs before first paint: adopts the stored or browser locale so the
-   document language and direction are correct immediately. For Arabic
-   it also flags data-lang-ar: the loader's wordmark is SSR'd in the
-   default locale (the server cannot know the visitor's), and CSS hides
-   it until React hydrates with the real script - otherwise a first
-   visit in Arabic would flash the Latin wordmark before it turns into
-   the joined Arabic one. The string is fully static, so the inline
-   script cannot inject anything. */
+   document language and direction are correct immediately. The string is
+   fully static, so the inline script cannot inject anything. */
 const localeBootstrap = `(function(){try{var s=null;try{s=localStorage.getItem("locale")}catch(e){}if(!s){var n=(navigator.language||"en").toLowerCase();s=n.indexOf("ar")===0?"ar":"en"}if(s!=="en"&&s!=="ar"){s="en"}var d=document.documentElement;d.lang=s;d.dir=s==="ar"?"rtl":"ltr";if(s==="ar"){d.setAttribute("data-lang-ar","")}}catch(e){}})()`;
 
-/* Runs before first paint: marks the document as JS-enabled (which is
-   what displays the app loader and arms the entrance wave, so no-JS
-   visitors get the page immediately) and installs a safety net that
-   force-releases the loader even if hydration never completes. The
-   net sits at 10s, comfortably above the loader's own fog ceiling
-   (8s): it exists purely for dead hydration, and must never cut a
-   healthy fog-first wait short. The fallback also marks
-   data-no-hydration, which is what un-hides BlurText words that no
-   component will ever arm. */
-const bootBootstrap = `(function(){try{var d=document.documentElement;d.classList.add("js");try{if(sessionStorage.getItem("hammi-visited")==="1"||window.matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-app-ready","")}}catch(e){}setTimeout(function(){if(!d.hasAttribute("data-app-ready")){d.setAttribute("data-app-ready","");d.setAttribute("data-no-hydration","")}},10000)}catch(e){}})()`;
+/* Runs before first paint: marks the document as JS-enabled and ready
+   immediately so entrance animations and BlurText reveal smoothly on
+   first paint with no loader screen blocking the page. */
+const bootBootstrap = `(function(){try{var d=document.documentElement;d.classList.add("js");d.setAttribute("data-app-ready","")}catch(e){}})()`;
 
 /* Person structured data. Built only from constants defined here, never
    from user input, so the JSON-LD block is safe to inline. */
@@ -190,16 +178,15 @@ export default function RootLayout({
       lang="en"
       dir="ltr"
       className="dark"
+      data-app-ready=""
       style={themeCssVars() as React.CSSProperties}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: localeBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: bootBootstrap }} />
-        {/* The fog scene's vendored bundles are the heavyweight assets of
-            the page (three.js ~600 KB). Preloading them lets the living
-            background start downloading before hydration, so it renders
-            DURING the loader and is alive before the curtain lifts. */}
+        {/* Preload the fog scene's vendored bundles so the living
+            background starts downloading before hydration. */}
         <link rel="preload" as="script" href={`${basePath}/vendor/three.r134.min.js`} />
         <link rel="preload" as="script" href={`${basePath}/vendor/vanta.fog.min.js`} />
         {process.env.NODE_ENV === "production" ? (
@@ -373,7 +360,6 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <LocaleProvider>
-            <AppLoader />
             {children}
           </LocaleProvider>
         </ThemeProvider>
