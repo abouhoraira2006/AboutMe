@@ -48,7 +48,7 @@ export function Header() {
   }, [t]);
 
   return (
-    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
+    <header className="sticky top-0 z-50 px-3 pt-3 sm:px-4 sm:pt-4 xl:ps-[296px]">
       {/* Floating obsidian glass capsule: permanent Liquid Glass showcase
           with emerald/cyan & amber-gold engineering accents and active
           scrollspy highlight. */}

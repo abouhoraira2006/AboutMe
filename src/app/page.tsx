@@ -34,17 +34,22 @@ export default function Home() {
       <div className="site-shell relative flex min-h-screen flex-col">
         <WellboreBackdrop />
         <SkipLink />
-        <DepthRuler totalDepth={800} />
+        <DepthRuler totalDepth={3400} />
         <Header />
-        <main id="main" className="relative z-10 flex-1">
-          <Hero />
-          <About />
-          <Projects />
-          <Skills />
-          <Contact />
-        </main>
-        <div className="relative z-10 mt-auto">
-          <Footer />
+        {/* Reserve a dedicated 280px start-side corridor on xl+ for the
+            Hassi Messaoud Depth Ruler & Wellbore Schematic so zero cards
+            or paragraphs ever overlap downhole equipment. */}
+        <div className="relative z-10 flex flex-1 flex-col xl:ps-[280px]">
+          <main id="main" className="flex-1 space-y-6 pb-8 sm:space-y-10 sm:pb-14">
+            <Hero />
+            <About />
+            <Projects />
+            <Skills />
+            <Contact />
+          </main>
+          <div className="mt-auto pt-6 sm:pt-10">
+            <Footer />
+          </div>
         </div>
         <BackToTop />
         {/* Game easter egg: the Konami code unlocks an achievement. */}

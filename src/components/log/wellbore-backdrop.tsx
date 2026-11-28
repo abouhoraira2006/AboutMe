@@ -6,10 +6,18 @@ import { useLocale } from "@/components/site/providers";
 type WellboreLabels = {
   surface: string;
   xmasTree: string;
-  casing: string;
+  masterValves: string;
+  wingChoke: string;
+  wellhead: string;
+  surfaceCasing: string;
+  interCasing: string;
+  prodCasing: string;
   tubing: string;
   scssv: string;
+  spm: string;
+  ssd: string;
   packer: string;
+  linerHanger: string;
   liner: string;
   perforated: string;
   reservoir: string;
@@ -20,54 +28,74 @@ type WellboreLabels = {
 
 const FALLBACK_WELLBORE: Record<"en" | "ar", WellboreLabels> = {
   en: {
-    surface: "Surface Datum",
+    surface: "Surface Datum · 0 m",
     xmasTree: "X-mas Tree",
-    casing: "Surface & Int. Casing",
-    tubing: "Production Tubing",
+    masterValves: "Master Valves",
+    wingChoke: "Wing & Choke",
+    wellhead: "Wellhead",
+    surfaceCasing: "13-3/8\" Surface Casing",
+    interCasing: "9-5/8\" Int. Casing",
+    prodCasing: "7\" Casing Shoe",
+    tubing: "3-1/2\" Tubing",
     scssv: "SCSSV",
+    spm: "SPM",
+    ssd: "SSD",
     packer: "Production Packer",
-    liner: "Production Liner",
+    linerHanger: "Liner Hanger",
+    liner: "4-1/2\" Perforated Liner",
     perforated: "Perforated Interval",
-    reservoir: "Reservoir Pay Zone",
+    reservoir: "Cambrian Ra Sandstone · 3,400 m · Pr 355 bar",
     strataUpper: "Upper Sandstone",
-    strataMid: "Shale / Limestone",
-    strataPay: "Hydrocarbon Pay Sand",
+    strataMid: "Triassic Shale & Limestone",
+    strataPay: "Cambrian Ra Pay Sand",
   },
   ar: {
-    surface: "مستوى السطح",
-    xmasTree: "شجرة الميلاد (X-mas Tree)",
-    casing: "أنبوب التغليف Casing",
-    tubing: "أنبوب الإنتاج Tubing",
+    surface: "مستوى السطح · 0 م",
+    xmasTree: "شجرة الميلاد X-mas Tree",
+    masterValves: "صمامات الأمان الرئيسية",
+    wingChoke: "صمام الجناح والخانق",
+    wellhead: "رأس البئر Wellhead",
+    surfaceCasing: "تغليف سطحي 13-3/8\"",
+    interCasing: "تغليف وسطي 9-5/8\"",
+    prodCasing: "حذاء التغليف الإنتاجي 7\"",
+    tubing: "أنبوب الإنتاج 3-1/2\"",
     scssv: "صمام الأمان SCSSV",
+    spm: "مندل جانبي SPM",
+    ssd: "صمام التدوير SSD",
     packer: "الباكر Packer",
-    liner: "البطانة Liner",
+    linerHanger: "معلّق البطانة Liner Hanger",
+    liner: "بطانة مثقبة 4-1/2\"",
     perforated: "المنطقة المثقبة Perforated",
-    reservoir: "المكمن Reservoir",
+    reservoir: "مكمن حاسي مسعود الكامبري Ra · 3,400 م · Pr 355 bar",
     strataUpper: "حجر رملي علوي",
-    strataMid: "طفل صفحي / حجر جيري",
-    strataPay: "طبقة المكمن الحاملة للهيدروكربون",
+    strataMid: "سجيل ثلاثي وحجر جيري",
+    strataPay: "رمل الكامبري الحامل للهيدروكربون",
   },
 };
 
-const PERFORATION_ROWS = [0, 1, 2, 3, 4, 5, 6];
+const PERFORATION_X = [420, 495, 570, 645, 720, 795, 870, 945];
 
 /**
- * Full-height synchronized Petroleum Production Wellbore & Geological Strata
- * architectural backdrop (`z-0` inside `.site-shell`).
+ * Full-page Geological Rock Strata & Bottom Hassi Messaoud Reservoir Horizon (`z-0`).
  *
- * Maps 1:1 from Surface (`X-mas Tree` & `Surface Casing` at 0%) down through
- * `Intermediate Casing`, `Production Tubing`, `SCSSV`, `Production Packer`,
- * `Production Liner`, and `Perforated Interval` into the glowing `Reservoir`
- * behind Contact & Footer (`85–100%`). Scroll depth is synced via passive rAF
- * writing `--well-p` (`0..1`) and `data-zone` directly on the container node,
- * avoiding React re-renders per frame.
+ * Vertical wellbore hardware lives in the dedicated 280px `DepthRuler` corridor on
+ * `xl+`, keeping the main content area completely free of center-axis pipes while
+ * displaying:
+ * - Four distinct geological strata bands (`0..3,400 m`) with Hassi Messaoud
+ *   formation horizon lines (`~850 m`, `~1,750 m`, `~2,650 m`, `~3,400 m`)
+ * - Bottom horizontal subsurface cross-section behind & below Contact/Footer:
+ *   Top seal (`~3,250 m`), `7" Casing Shoe` + `Liner Hanger` + `4-1/2" Perforated
+ *   Liner` with radial perforations firing into the glowing Cambrian Ra Sandstone
+ *   anticline reservoir (`~3,400 m · Pr 355 bar`).
  */
 export function WellboreBackdrop() {
   const { locale, t } = useLocale();
   const rootRef = useRef<HTMLDivElement>(null);
 
-  const labels: WellboreLabels =
-    (t as { wellbore?: WellboreLabels }).wellbore ?? FALLBACK_WELLBORE[locale];
+  const labels: WellboreLabels = {
+    ...FALLBACK_WELLBORE[locale],
+    ...((t as { wellbore?: Partial<WellboreLabels> }).wellbore ?? {}),
+  };
 
   useEffect(() => {
     let raf = 0;
@@ -85,7 +113,7 @@ export function WellboreBackdrop() {
           : 0;
 
       root.style.setProperty("--well-p", p.toFixed(4));
-      const nextZone = p < 0.35 ? "upper" : p < 0.72 ? "mid" : "pay";
+      const nextZone = p < 0.28 ? "upper" : p < 0.72 ? "mid" : "pay";
       if (root.dataset.zone !== nextZone) {
         root.dataset.zone = nextZone;
       }
@@ -113,109 +141,135 @@ export function WellboreBackdrop() {
       className="group/well pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
       style={{ "--well-p": "0" } as React.CSSProperties}
     >
-      {/* Shared geological lithology patterns (tiled in userSpaceOnUse so
-          patterns stay crisp regardless of document height). */}
+      {/* Shared geological lithology patterns (userSpaceOnUse keeps grain crisp
+          at any document height). */}
       <svg className="absolute size-0" focusable="false">
         <defs>
-          {/* Upper zone (0–35%): Sandstone dot-matrix */}
+          {/* 0–25% (~0–850 m): Upper Sandstone dot-matrix & cross-bedding */}
           <pattern
             id="wellbore-sandstone"
-            width="24"
-            height="20"
+            width="28"
+            height="22"
             patternUnits="userSpaceOnUse"
             patternTransform="rotate(-4)"
           >
-            <circle cx="5" cy="5" r="1.15" fill="#22d3ee" />
-            <circle cx="16" cy="9" r="0.9" fill="#f59e0b" />
-            <circle cx="10" cy="16" r="1.05" fill="#22d3ee" />
-            <circle cx="21" cy="17" r="0.75" fill="#94a3b8" />
+            <circle cx="5" cy="5" r="1.25" fill="#22d3ee" />
+            <circle cx="17" cy="9" r="0.95" fill="#f59e0b" />
+            <circle cx="11" cy="17" r="1.15" fill="#22d3ee" />
+            <circle cx="24" cy="18" r="0.85" fill="#94a3b8" />
+            <line x1="2" y1="12" x2="10" y2="12" stroke="#22d3ee" strokeWidth="0.6" strokeOpacity="0.45" />
           </pattern>
 
-          {/* Mid-upper zone (35–54%): Shale horizontal dashes */}
+          {/* 25–52% (~850–1,750 m): Fissile Triassic Shale dashes */}
           <pattern
             id="wellbore-shale"
-            width="30"
-            height="16"
+            width="32"
+            height="18"
             patternUnits="userSpaceOnUse"
-            patternTransform="rotate(2.5)"
+            patternTransform="rotate(2.2)"
           >
-            <rect x="2" y="4" width="11" height="1.2" rx="0.6" fill="#22d3ee" />
-            <rect x="17" y="11" width="9" height="1.2" rx="0.6" fill="#10b981" />
+            <rect x="2" y="4" width="12" height="1.35" rx="0.65" fill="#22d3ee" />
+            <rect x="18" y="11" width="10" height="1.35" rx="0.65" fill="#10b981" />
+            <rect x="8" y="15" width="7" height="1" rx="0.5" fill="#94a3b8" />
           </pattern>
 
-          {/* Mid-lower zone (54–72%): Limestone lattice */}
+          {/* 52–76% (~1,750–2,650 m): Carboniferous Limestone & Dolomite lattice */}
           <pattern
             id="wellbore-limestone"
-            width="36"
+            width="38"
             height="22"
             patternUnits="userSpaceOnUse"
-            patternTransform="rotate(-2)"
+            patternTransform="rotate(-1.8)"
           >
             <path
-              d="M0 0.75 H36 M0 11.75 H36 M9 0.75 V11.75 M27 11.75 V22"
+              d="M0 0.75 H38 M0 11.75 H38 M10 0.75 V11.75 M28 11.75 V22"
               stroke="#94a3b8"
-              strokeWidth="1"
+              strokeWidth="1.1"
               fill="none"
             />
+            <circle cx="19" cy="6" r="0.7" fill="#22d3ee" />
+            <circle cx="6" cy="17" r="0.7" fill="#10b981" />
           </pattern>
 
-          {/* Bottom pay zone (72–100%): Porous hydrocarbon reservoir sand */}
+          {/* 76–100% (~2,650–3,400 m): Porous Cambrian Ra Sandstone */}
           <pattern
             id="wellbore-pay"
-            width="22"
-            height="22"
+            width="24"
+            height="24"
             patternUnits="userSpaceOnUse"
           >
-            <circle cx="4" cy="6" r="1.3" fill="#f59e0b" />
-            <circle cx="14" cy="4" r="0.95" fill="#fbbf24" />
-            <circle cx="9" cy="15" r="1.2" fill="#d97706" />
-            <circle cx="18" cy="17" r="1.0" fill="#f59e0b" />
+            <circle cx="4" cy="6" r="1.4" fill="#f59e0b" />
+            <circle cx="15" cy="4" r="1.05" fill="#fbbf24" />
+            <circle cx="10" cy="15" r="1.25" fill="#d97706" />
+            <circle cx="19" cy="18" r="1.1" fill="#f59e0b" />
+            <circle cx="21" cy="9" r="0.75" fill="#fbbf24" />
+          </pattern>
+
+          {/* Cap Rock seal diagonal hatching for the ~3,250 m horizon */}
+          <pattern
+            id="wellbore-caprock"
+            width="16"
+            height="16"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(32)"
+          >
+            <line x1="0" y1="8" x2="16" y2="8" stroke="#22d3ee" strokeWidth="1" strokeOpacity="0.35" />
           </pattern>
         </defs>
       </svg>
 
       {/* ================================================================
-          1. GEOLOGICAL ROCK STRATA BANDS (0–35%, 35–72%, 72–100%)
+          1. GEOLOGICAL ROCK STRATA BANDS (طبقات صخرية — 0 to 3,400 m)
          ================================================================ */}
 
-      {/* Upper Formation (0–35%): Sandstone */}
+      {/* Band 1 (0–25%, 0 to ~850 m): Upper Sandstone */}
       <div
         className="
-          absolute inset-x-0 top-0 h-[35%] opacity-[0.05]
+          absolute inset-x-0 top-0 h-[25%] opacity-[0.065]
           transition-opacity duration-700 motion-reduce:transition-none
-          group-data-[zone=upper]/well:opacity-[0.075]
+          group-data-[zone=upper]/well:opacity-[0.095]
         "
       >
         <svg className="size-full" preserveAspectRatio="none">
           <rect width="100%" height="100%" fill="url(#wellbore-sandstone)" />
         </svg>
-        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/50 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-cyan-400/55 to-transparent" />
       </div>
 
-      {/* Mid Formation (35–72%): Shale transitioning into Limestone */}
+      {/* Band 2 (25–52%, ~850 to ~1,750 m): Triassic Shale */}
       <div
         className="
-          absolute inset-x-0 top-[35%] h-[37%] opacity-[0.045]
+          absolute inset-x-0 top-[25%] h-[27%] opacity-[0.065]
           transition-opacity duration-700 motion-reduce:transition-none
-          group-data-[zone=mid]/well:opacity-[0.07]
+          group-data-[zone=mid]/well:opacity-[0.095]
         "
       >
-        <svg className="h-[52%] w-full" preserveAspectRatio="none">
+        <svg className="size-full" preserveAspectRatio="none">
           <rect width="100%" height="100%" fill="url(#wellbore-shale)" />
         </svg>
-        <div className="h-px w-full bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent" />
-        <svg className="h-[48%] w-full" preserveAspectRatio="none">
+        <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
+      </div>
+
+      {/* Band 3 (52–76%, ~1,750 to ~2,650 m): Limestone & Dolomite */}
+      <div
+        className="
+          absolute inset-x-0 top-[52%] h-[24%] opacity-[0.065]
+          transition-opacity duration-700 motion-reduce:transition-none
+          group-data-[zone=mid]/well:opacity-[0.095]
+        "
+      >
+        <svg className="size-full" preserveAspectRatio="none">
           <rect width="100%" height="100%" fill="url(#wellbore-limestone)" />
         </svg>
         <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-amber-400/60 to-transparent" />
       </div>
 
-      {/* Bottom Pay Zone (72–100%): Porous Sandstone + Glowing Reservoir */}
+      {/* Band 4 (76–100%, ~2,650 to ~3,400 m): Cambrian Ra Pay Sandstone */}
       <div
         className="
-          absolute inset-x-0 top-[72%] h-[28%] opacity-[0.055]
+          absolute inset-x-0 top-[76%] h-[24%] opacity-[0.07]
           transition-opacity duration-700 motion-reduce:transition-none
-          group-data-[zone=pay]/well:opacity-[0.08]
+          group-data-[zone=pay]/well:opacity-[0.10]
         "
       >
         <svg className="size-full" preserveAspectRatio="none">
@@ -223,262 +277,295 @@ export function WellboreBackdrop() {
         </svg>
       </div>
 
-      {/* Reservoir Hydrocarbon Glow & Depth Contours (85–100%) */}
+      {/* ================================================================
+          2. FORMATION HORIZON DEPTH MARKERS (opposite 280px corridor)
+         ================================================================ */}
+      <div className="hidden md:block">
+        <HorizonMarker
+          top="25%"
+          depth="~850 m"
+          label={labels.strataUpper}
+          tone="cyan"
+        />
+        <HorizonMarker
+          top="52%"
+          depth="~1,750 m"
+          label={labels.strataMid}
+          tone="emerald"
+        />
+        <HorizonMarker
+          top="76%"
+          depth="~2,650 m"
+          label={labels.strataPay}
+          tone="amber"
+        />
+      </div>
+
+      {/* ================================================================
+          3. BOTTOM RESERVOIR & PERFORATED LINER HORIZON (~3,250–3,400 m)
+         ================================================================ */}
       <div
         className="
-          absolute inset-x-0 bottom-0 h-[22%] opacity-80
+          absolute inset-x-0 bottom-0 h-[400px] opacity-85 sm:h-[460px]
           transition-opacity duration-700 motion-reduce:transition-none
           group-data-[zone=pay]/well:opacity-100
         "
       >
+        {/* Warm Cambrian Ra hydrocarbon reservoir glow */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 78% 85% at 50% 88%, rgba(245, 158, 11, 0.14), rgba(217, 119, 6, 0.05) 46%, transparent 76%)",
+              "radial-gradient(ellipse 80% 90% at 54% 92%, rgba(245, 158, 11, 0.16), rgba(217, 119, 6, 0.06) 48%, transparent 78%)",
           }}
         />
+
+        {/* Full-width structural anticline contours & cap rock horizon */}
         <svg
-          viewBox="0 0 1440 320"
+          viewBox="0 0 1440 340"
           preserveAspectRatio="xMidYMax slice"
-          className="absolute inset-x-0 bottom-0 h-full w-full opacity-[0.16]"
+          className="absolute inset-x-0 bottom-0 h-full w-full"
         >
+          <defs>
+            <linearGradient id="reservoir-anticline-fill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(245, 158, 11, 0.12)" />
+              <stop offset="65%" stopColor="rgba(217, 119, 6, 0.05)" />
+              <stop offset="100%" stopColor="rgba(7, 9, 13, 0)" />
+            </linearGradient>
+          </defs>
+
+          {/* Cap rock seal zone above ~3,250 m unconformity */}
           <path
-            d="M-60 210 Q 360 115 720 140 T 1500 205"
+            d="M-60 98 Q 360 30 720 46 T 1500 104 L 1500 0 L -60 0 Z"
+            fill="url(#wellbore-caprock)"
+            opacity="0.16"
+          />
+
+          {/* Hydrocarbon-saturated anticline dome */}
+          <path
+            d="M-60 205 Q 380 96 720 116 T 1500 200 L 1500 340 L -60 340 Z"
+            fill="url(#reservoir-anticline-fill)"
+          />
+
+          {/* Top seal / Cap rock boundary (~3,250 m) */}
+          <path
+            d="M-60 116 Q 360 44 720 62 T 1500 122"
             fill="none"
-            stroke="#f59e0b"
-            strokeWidth="1"
+            stroke="rgba(34, 211, 238, 0.24)"
+            strokeWidth="1.2"
             strokeDasharray="6 6"
           />
+
+          {/* Cambrian Ra Sandstone structural anticline contours */}
           <path
-            d="M-60 250 Q 380 155 720 175 T 1500 245"
+            d="M-60 174 Q 380 86 720 104 T 1500 170"
             fill="none"
-            stroke="#fbbf24"
-            strokeWidth="1"
+            stroke="rgba(245, 158, 11, 0.26)"
+            strokeWidth="1.25"
+            strokeDasharray="7 5"
           />
           <path
-            d="M-60 292 Q 400 198 720 216 T 1500 288"
+            d="M-60 222 Q 400 130 720 148 T 1500 218"
             fill="none"
-            stroke="#d97706"
+            stroke="rgba(251, 191, 36, 0.22)"
+            strokeWidth="1.15"
+          />
+          <path
+            d="M-60 272 Q 420 182 720 198 T 1500 268"
+            fill="none"
+            stroke="rgba(217, 119, 6, 0.2)"
             strokeWidth="1"
             strokeDasharray="3 5"
           />
         </svg>
-      </div>
 
-      {/* ================================================================
-          2. CENTERED WELLBORE SCHEMATIC COLUMN (0% -> 100%)
-         ================================================================ */}
-      <div className="absolute inset-y-0 left-1/2 w-[260px] -translate-x-1/2 sm:w-[340px]">
-        {/* Surface Datum Line (top ~2.4%) */}
-        <div className="absolute inset-x-0 top-[2.4%] h-px bg-gradient-to-r from-transparent via-cyan-400/20 to-transparent" />
+        {/* Subsurface completion cross-section aligned over the content area
+            (offset by xl:ms-[280px] so it never collides with DepthRuler). */}
+        <div className="relative mx-auto h-full max-w-5xl xl:ms-[280px] xl:max-w-none xl:px-12">
+          <svg
+            viewBox="0 0 1120 340"
+            preserveAspectRatio="xMidYMax meet"
+            className="absolute inset-x-0 bottom-0 h-full w-full"
+          >
+            <defs>
+              <linearGradient id="liner-flow" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="rgba(34, 211, 238, 0.22)" />
+                <stop offset="35%" stopColor="rgba(16, 185, 129, 0.26)" />
+                <stop offset="100%" stopColor="rgba(245, 158, 11, 0.42)" />
+              </linearGradient>
+            </defs>
 
-        {/* 0–10%: Surface X-mas Tree Silhouette */}
-        <svg
-          viewBox="0 0 180 110"
-          preserveAspectRatio="xMidYMid meet"
-          className="absolute left-1/2 top-[0.9%] w-[132px] -translate-x-1/2 sm:w-[152px]"
-        >
-          {/* Top crown / cap */}
-          <line x1="90" y1="6" x2="90" y2="20" stroke="rgba(245,158,11,0.28)" strokeWidth="2" />
-          <circle cx="90" cy="6" r="2.5" fill="rgba(245,158,11,0.34)" />
-          {/* Swab valve */}
-          <rect x="82" y="20" width="16" height="10" rx="2" fill="none" stroke="rgba(34,211,238,0.26)" strokeWidth="1.4" />
-          {/* Wing arms + Chokes */}
-          <line x1="36" y1="38" x2="144" y2="38" stroke="rgba(245,158,11,0.24)" strokeWidth="1.8" />
-          <circle cx="56" cy="38" r="5" fill="rgba(7,9,13,0.8)" stroke="rgba(245,158,11,0.32)" strokeWidth="1.4" />
-          <circle cx="124" cy="38" r="5" fill="rgba(7,9,13,0.8)" stroke="rgba(245,158,11,0.32)" strokeWidth="1.4" />
-          <path d="M36 33 L26 38 L36 43 Z" fill="none" stroke="rgba(34,211,238,0.24)" strokeWidth="1.2" />
-          <path d="M144 33 L154 38 L144 43 Z" fill="none" stroke="rgba(34,211,238,0.24)" strokeWidth="1.2" />
-          {/* Master valve */}
-          <rect x="80" y="33" width="20" height="12" rx="2" fill="rgba(7,9,13,0.85)" stroke="rgba(245,158,11,0.3)" strokeWidth="1.4" />
-          <rect x="81" y="52" width="18" height="11" rx="2" fill="rgba(7,9,13,0.85)" stroke="rgba(34,211,238,0.28)" strokeWidth="1.4" />
-          <line x1="90" y1="45" x2="90" y2="52" stroke="rgba(245,158,11,0.25)" strokeWidth="2" />
-          {/* Tubing head & Casing head flanges */}
-          <rect x="66" y="68" width="48" height="7" rx="1.5" fill="none" stroke="rgba(34,211,238,0.24)" strokeWidth="1.3" />
-          <rect x="54" y="81" width="72" height="8" rx="1.5" fill="none" stroke="rgba(34,211,238,0.2)" strokeWidth="1.3" />
-          <line x1="90" y1="63" x2="90" y2="108" stroke="rgba(245,158,11,0.2)" strokeWidth="1.5" />
-        </svg>
+            {/* 7" Production Casing entering through Cap Rock (~3,250 m) */}
+            <path
+              d="M 118 28 Q 165 86 226 122"
+              fill="none"
+              stroke="rgba(34, 211, 238, 0.28)"
+              strokeWidth="24"
+              strokeLinecap="butt"
+            />
+            <path
+              d="M 118 28 Q 165 86 226 122"
+              fill="none"
+              stroke="rgba(7, 9, 13, 0.82)"
+              strokeWidth="18"
+            />
 
-        {/* 2.5–11%: Surface Casing Walls + Casing Shoe */}
-        <div className="absolute left-1/2 top-[2.6%] h-[8.4%] w-[124px] -translate-x-1/2 border-x border-cyan-400/15 sm:w-[144px]">
-          <div className="absolute -bottom-1 -start-1.5 size-2.5 border-b border-s border-cyan-400/25" />
-          <div className="absolute -bottom-1 -end-1.5 size-2.5 border-b border-e border-cyan-400/25" />
+            {/* 7" Casing Shoe flares */}
+            <polygon
+              points="214,104 236,112 222,126"
+              fill="rgba(34, 211, 238, 0.28)"
+              stroke="rgba(34, 211, 238, 0.5)"
+              strokeWidth="1"
+            />
+            <polygon
+              points="200,126 224,136 210,142"
+              fill="rgba(34, 211, 238, 0.28)"
+              stroke="rgba(34, 211, 238, 0.5)"
+              strokeWidth="1"
+            />
+
+            {/* Liner Hanger slips & packer seal inside 7" Casing Shoe */}
+            <rect
+              x="212"
+              y="112"
+              width="28"
+              height="24"
+              rx="3"
+              transform="rotate(28 226 124)"
+              fill="rgba(245, 158, 11, 0.2)"
+              stroke="rgba(251, 191, 36, 0.52)"
+              strokeWidth="1.4"
+            />
+
+            {/* 4-1/2" Perforated Liner building angle into horizontal Cambrian Ra sand */}
+            <path
+              d="M 220 120 Q 290 162 375 162 L 990 162"
+              fill="none"
+              stroke="rgba(245, 158, 11, 0.36)"
+              strokeWidth="14"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 220 120 Q 290 162 375 162 L 990 162"
+              fill="none"
+              stroke="rgba(7, 9, 13, 0.85)"
+              strokeWidth="9"
+              strokeLinecap="round"
+            />
+            {/* Glowing hydrocarbon stream inside the liner */}
+            <path
+              d="M 220 120 Q 290 162 375 162 L 984 162"
+              fill="none"
+              stroke="url(#liner-flow)"
+              strokeWidth="4"
+              strokeLinecap="round"
+            />
+
+            {/* Liner float shoe / bullnose tip */}
+            <circle
+              cx="992"
+              cy="162"
+              r="5.5"
+              fill="rgba(245, 158, 11, 0.35)"
+              stroke="rgba(251, 191, 36, 0.55)"
+              strokeWidth="1.2"
+            />
+
+            {/* Crisp Radial Perforations firing into Cambrian Ra pay sand */}
+            {PERFORATION_X.map((x) => (
+              <g key={x}>
+                {/* Upper perforation jet */}
+                <polygon
+                  points={`${x - 3},154 ${x},120 ${x + 3},154`}
+                  fill="rgba(245, 158, 11, 0.22)"
+                  stroke="rgba(251, 191, 36, 0.45)"
+                  strokeWidth="0.9"
+                />
+                {/* Lower perforation jet */}
+                <polygon
+                  points={`${x - 3},170 ${x},204 ${x + 3},170`}
+                  fill="rgba(245, 158, 11, 0.22)"
+                  stroke="rgba(251, 191, 36, 0.45)"
+                  strokeWidth="0.9"
+                />
+                {/* Hydrocarbon inflow pore spark */}
+                <circle cx={x} cy={117} r="1.4" fill="rgba(251, 191, 36, 0.65)" />
+                <circle cx={x} cy={207} r="1.4" fill="rgba(251, 191, 36, 0.65)" />
+              </g>
+            ))}
+          </svg>
+
+          {/* Clean localized HTML micro-annotations (never mirrored in RTL,
+              positioned above Footer's 72px .page-mist-veil) */}
+          <div className="pointer-events-none absolute inset-x-4 top-10 flex justify-end font-mono text-[10px] tracking-wider sm:inset-x-8">
+            <span className="rounded border border-cyan-400/20 bg-[#07090d]/70 px-1.5 py-0.5 text-cyan-300/60 whitespace-nowrap">
+              {locale === "ar" ? "~3,250 م · طبقة الغطاء Cap Rock" : "~3,250 m · Cap Rock Seal"}
+            </span>
+          </div>
+
+          <div className="absolute inset-x-4 bottom-[86px] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider sm:inset-x-8 sm:bottom-[96px]">
+            <div className="flex flex-wrap items-center gap-2 text-cyan-300/60">
+              <span className="rounded border border-cyan-400/20 bg-[#07090d]/75 px-1.5 py-0.5 whitespace-nowrap">
+                {labels.prodCasing}
+              </span>
+              <span className="hidden rounded border border-amber-400/25 bg-[#07090d]/75 px-1.5 py-0.5 text-amber-300/70 whitespace-nowrap sm:inline">
+                {labels.linerHanger}
+              </span>
+              <span className="rounded border border-amber-400/25 bg-[#07090d]/75 px-1.5 py-0.5 text-amber-300/75 whitespace-nowrap">
+                {labels.liner}
+              </span>
+              <span className="hidden rounded border border-amber-400/20 bg-[#07090d]/75 px-1.5 py-0.5 text-amber-300/65 whitespace-nowrap lg:inline">
+                {labels.perforated}
+              </span>
+            </div>
+
+            <span className="rounded border border-amber-500/35 bg-[#07090d]/80 px-2 py-0.5 text-amber-400/85 whitespace-nowrap">
+              {labels.reservoir}
+            </span>
+          </div>
         </div>
-
-        {/* 4–70%: Intermediate / Production Casing Walls + Cement Annulus */}
-        <div className="absolute left-1/2 top-[4%] h-[66%] w-[84px] -translate-x-1/2 border-x border-cyan-400/15 bg-gradient-to-b from-cyan-400/[0.015] via-transparent to-amber-400/[0.02] sm:w-[96px]">
-          {/* Casing shoe flares at 70% */}
-          <div className="absolute -bottom-1 -start-1.5 size-2.5 border-b border-s border-cyan-400/30" />
-          <div className="absolute -bottom-1 -end-1.5 size-2.5 border-b border-e border-cyan-400/30" />
-        </div>
-
-        {/* 4–82%: Production Tubing Parallel String */}
-        <div className="absolute left-1/2 top-[4%] h-[78%] w-[26px] -translate-x-1/2 border-x border-amber-400/20 bg-[#07090d]/45 sm:w-[30px]">
-          {/* Scroll-synced glowing fluid column inside Tubing */}
-          <div
-            className="absolute inset-x-[4px] top-0 origin-top rounded-full"
-            style={{
-              height: "calc(var(--well-p, 0) * 100%)",
-              background:
-                "linear-gradient(to bottom, rgba(34, 211, 238, 0.18) 0%, rgba(16, 185, 129, 0.28) 48%, rgba(245, 158, 11, 0.42) 100%)",
-              boxShadow: "0 0 12px rgba(16, 185, 129, 0.18)",
-            }}
-          />
-          {/* Glowing active meniscus / downhole depth front */}
-          <div
-            className="absolute left-1/2 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-amber-400/55 shadow-[0_0_12px_rgba(245,158,11,0.55)]"
-            style={{ top: "calc(var(--well-p, 0) * 100%)" }}
-          />
-        </div>
-
-        {/* ~24%: SCSSV (Subsurface Safety Valve) Symbol */}
-        <svg
-          viewBox="0 0 90 56"
-          preserveAspectRatio="xMidYMid meet"
-          className="absolute left-1/2 top-[24%] w-[68px] -translate-x-1/2 sm:w-[76px]"
-        >
-          {/* Control line running down from surface along tubing outside */}
-          <line x1="20" y1="0" x2="20" y2="28" stroke="rgba(34,211,238,0.24)" strokeWidth="1" strokeDasharray="3 2" />
-          {/* Valve housing */}
-          <rect
-            x="27"
-            y="8"
-            width="36"
-            height="40"
-            rx="4"
-            fill="rgba(7,9,13,0.75)"
-            stroke="rgba(34,211,238,0.3)"
-            strokeWidth="1.3"
-          />
-          {/* Flapper gate symbol */}
-          <line x1="34" y1="20" x2="56" y2="36" stroke="rgba(245,158,11,0.42)" strokeWidth="1.8" />
-          <circle cx="34" cy="20" r="2.2" fill="rgba(245,158,11,0.45)" />
-        </svg>
-
-        {/* ~37% & ~60%: VLP / Gas Lift Upward Flow Chevrons inside Tubing */}
-        <svg
-          viewBox="0 0 40 60"
-          preserveAspectRatio="xMidYMid meet"
-          className="absolute left-1/2 top-[38%] w-[24px] -translate-x-1/2 opacity-40"
-        >
-          <path d="M13 18 L20 10 L27 18" fill="none" stroke="#10b981" strokeWidth="1.5" />
-          <path d="M13 34 L20 26 L27 34" fill="none" stroke="#22d3ee" strokeWidth="1.5" />
-          <path d="M13 50 L20 42 L27 50" fill="none" stroke="#10b981" strokeWidth="1.5" />
-        </svg>
-
-        {/* ~50%: Production Packer Sealing Annulus between Casing and Tubing */}
-        <svg
-          viewBox="0 0 140 64"
-          preserveAspectRatio="xMidYMid meet"
-          className="absolute left-1/2 top-[50%] w-[98px] -translate-x-1/2 sm:w-[112px]"
-        >
-          {/* Left annulus seal & slip cones */}
-          <polygon points="22,12 52,18 52,46 22,52" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.36)" strokeWidth="1.3" />
-          <line x1="25" y1="24" x2="49" y2="24" stroke="rgba(34,211,238,0.3)" strokeWidth="1.2" />
-          <line x1="25" y1="40" x2="49" y2="40" stroke="rgba(34,211,238,0.3)" strokeWidth="1.2" />
-          {/* Right annulus seal & slip cones */}
-          <polygon points="118,12 88,18 88,46 118,52" fill="rgba(245,158,11,0.12)" stroke="rgba(245,158,11,0.36)" strokeWidth="1.3" />
-          <line x1="91" y1="24" x2="115" y2="24" stroke="rgba(34,211,238,0.3)" strokeWidth="1.2" />
-          <line x1="91" y1="40" x2="115" y2="40" stroke="rgba(34,211,238,0.3)" strokeWidth="1.2" />
-          {/* Packer mandrel collar */}
-          <rect x="52" y="15" width="36" height="34" rx="2" fill="none" stroke="rgba(245,158,11,0.35)" strokeWidth="1.3" />
-        </svg>
-
-        <svg
-          viewBox="0 0 40 60"
-          preserveAspectRatio="xMidYMid meet"
-          className="absolute left-1/2 top-[60%] w-[24px] -translate-x-1/2 opacity-40"
-        >
-          <path d="M13 18 L20 10 L27 18" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
-          <path d="M13 34 L20 26 L27 34" fill="none" stroke="#10b981" strokeWidth="1.5" />
-          <path d="M13 50 L20 42 L27 50" fill="none" stroke="#f59e0b" strokeWidth="1.5" />
-        </svg>
-
-        {/* 70–94%: Liner Hanger + Production Liner */}
-        <div className="absolute left-1/2 top-[69.8%] h-[24.2%] w-[58px] -translate-x-1/2 border-x border-amber-400/22 bg-gradient-to-b from-amber-500/[0.03] to-amber-500/[0.07] sm:w-[68px]">
-          {/* Liner hanger collar at 70% */}
-          <div className="absolute -top-1 -inset-x-3 h-2.5 rounded-sm border border-amber-400/30 bg-amber-500/10" />
-          {/* Bottomhole liner shoe / float collar */}
-          <div className="absolute inset-x-0 bottom-0 h-1.5 border-t border-amber-400/35 bg-amber-500/15" />
-        </div>
-
-        {/* 76–91%: Radial Perforated Interval Channels piercing into Formation */}
-        <div className="absolute left-1/2 top-[76%] flex h-[15%] w-[210px] -translate-x-1/2 flex-col justify-between sm:w-[260px]">
-          {PERFORATION_ROWS.map((row) => (
-            <svg
-              key={row}
-              viewBox="0 0 260 16"
-              preserveAspectRatio="xMidYMid meet"
-              className="h-3.5 w-full"
-            >
-              {/* Left perforation tunnel */}
-              <polygon
-                points="94,6 18,8 94,10"
-                fill="rgba(245, 158, 11, 0.18)"
-                stroke="rgba(245, 158, 11, 0.34)"
-                strokeWidth="0.9"
-              />
-              {/* Right perforation tunnel */}
-              <polygon
-                points="166,6 242,8 166,10"
-                fill="rgba(245, 158, 11, 0.18)"
-                stroke="rgba(245, 158, 11, 0.34)"
-                strokeWidth="0.9"
-              />
-            </svg>
-          ))}
-        </div>
-      </div>
-
-      {/* ================================================================
-          3. TECHNICAL EDGE LABELS (lg+ screens, logical end edge so it
-             never collides with DepthRuler on start-6)
-         ================================================================ */}
-      <div className="hidden lg:block">
-        <SchematicLabel top="1.4%" tone="cyan" text={labels.surface} />
-        <SchematicLabel top="4.4%" tone="amber" text={labels.xmasTree} />
-        <SchematicLabel top="8.8%" tone="cyan" text={labels.casing} />
-        <SchematicLabel top="18%" tone="cyan" text={labels.strataUpper} />
-        <SchematicLabel top="22.5%" tone="amber" text={labels.tubing} />
-        <SchematicLabel top="27%" tone="cyan" text={labels.scssv} />
-        <SchematicLabel top="42%" tone="cyan" text={labels.strataMid} />
-        <SchematicLabel top="51%" tone="amber" text={labels.packer} />
-        <SchematicLabel top="71%" tone="cyan" text={labels.liner} />
-        <SchematicLabel top="77%" tone="amber" text={labels.strataPay} />
-        <SchematicLabel top="83%" tone="amber" text={labels.perforated} />
-        <SchematicLabel top="93.5%" tone="amber" text={labels.reservoir} strong />
       </div>
     </div>
   );
 }
 
-function SchematicLabel({
+function HorizonMarker({
   top,
+  depth,
+  label,
   tone,
-  text,
-  strong = false,
 }: {
   top: string;
-  tone: "amber" | "cyan";
-  text: string;
-  strong?: boolean;
+  depth: string;
+  label: string;
+  tone: "cyan" | "emerald" | "amber";
 }) {
-  const textClass =
+  const toneClass =
     tone === "amber"
-      ? strong
-        ? "text-amber-400/35"
-        : "text-amber-400/25"
-      : "text-cyan-400/25";
-  const tickClass = tone === "amber" ? "bg-amber-400/25" : "bg-cyan-400/25";
+      ? "border-amber-400/25 text-amber-300/50"
+      : tone === "emerald"
+        ? "border-emerald-400/25 text-emerald-300/50"
+        : "border-cyan-400/25 text-cyan-300/50";
+  const tickClass =
+    tone === "amber"
+      ? "bg-amber-400/35"
+      : tone === "emerald"
+        ? "bg-emerald-400/35"
+        : "bg-cyan-400/35";
 
   return (
     <div
       style={{ top }}
-      className={`absolute end-4 xl:end-8 flex items-center gap-2 font-mono text-[10px] uppercase tracking-widest ${textClass}`}
+      className="absolute end-4 xl:end-8 flex -translate-y-1/2 items-center gap-2 font-mono text-[10px] tracking-wider"
     >
-      <span className="max-w-[180px] truncate text-end">{text}</span>
-      <span className={`h-px w-4 shrink-0 ${tickClass}`} />
+      <span
+        className={`inline-flex items-center gap-1.5 rounded border bg-[#07090d]/75 px-2 py-0.5 backdrop-blur-[2px] ${toneClass}`}
+      >
+        <span className="tnum whitespace-nowrap font-semibold">{depth}</span>
+        <span className="opacity-50">·</span>
+        <span className="max-w-[160px] truncate">{label}</span>
+      </span>
+      <span className={`h-px w-5 shrink-0 ${tickClass}`} />
     </div>
   );
 }
