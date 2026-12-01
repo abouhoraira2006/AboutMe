@@ -116,6 +116,9 @@ const localeBootstrap = `(function(){try{var s=null;try{s=localStorage.getItem("
 /* Runs before first paint: restores the saved wellbore display mode. */
 const wellModeBootstrap = `(function(){try{var m=null;try{m=localStorage.getItem("well-mode")}catch(e){}if(m!=="backdrop"&&m!=="side"&&m!=="hidden"){m="backdrop"}document.documentElement.dataset.wellMode=m}catch(e){}})()`;
 
+/* Active background mode ("telemetry" | "fog"). Change to "fog" anytime to restore the original Vanta.fog backdrop. */
+const bgModeBootstrap = `(function(){try{document.documentElement.dataset.bgMode="telemetry"}catch(e){}})()`;
+
 /* Runs before first paint: marks the document as JS-enabled and ready
    immediately so entrance animations and BlurText reveal smoothly on
    first paint with no loader screen blocking the page. */
@@ -183,12 +186,14 @@ export default function RootLayout({
       className="dark"
       data-app-ready=""
       data-well-mode="backdrop"
+      data-bg-mode="telemetry"
       style={themeCssVars() as React.CSSProperties}
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: localeBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: wellModeBootstrap }} />
+        <script dangerouslySetInnerHTML={{ __html: bgModeBootstrap }} />
         <script dangerouslySetInnerHTML={{ __html: bootBootstrap }} />
         {/* Preload the fog scene's vendored bundles so the living
             background starts downloading before hydration. */}

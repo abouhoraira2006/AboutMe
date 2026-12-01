@@ -2,33 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { ACTIVE_THEME } from "@/config/theme";
+import { useLocale } from "./providers";
 
 /**
- * Fixed backdrop: a living Vanta.fog WebGL scene (three.js r134 +
- * vanta.fog, both vendored under /vendor so the site stays self-hosted
- * and CSP-clean) drifting behind the whole page, driven by
- * `ACTIVE_THEME.fog` from `src/config/theme.ts` (dark-only obsidian
- * with subtle amber gold, emerald, and deep navy currents),
- *
- * with blurFactor 0.55, speed 0.90, zoom 1.10, mouse and touch controls
- * on, gyro off. The fog follows the pointer, so the background itself is
- * an interactive layer.
- *
- * There is NO static image anywhere: the base layer under the canvas is
- * a pure-CSS fog gradient (see .backdrop in globals.css), so the page
- * never shows a frozen artwork that a canvas later swaps out. The scene
- * scripts are preloaded in <head> and start initializing the moment
- * hydration runs - DURING the loader, which is transparent glass - and
- * the canvas fades in over the gradient the instant its first frame is
- * rendered (data-fog-live), so the visitor literally watches the fog
- * come alive. No-WebGL, no-JS, and reduced-motion visitors simply keep
- * the gradient, and a dark scrim over both keeps text contrast sharp.
+ * Fixed backdrop with 2 curated modes:
+ *   1. "fog"       — Original Vanta.fog WebGL scene
+ *   2. "telemetry" — Pro Petroleum × Dev hybrid: subtle engineering
+ *                    coordinate grid + slow-drifting seismic contours
+ *                    over deep obsidian with amber/emerald ambient glow.
  */
 
 type VantaEffect = { destroy: () => void };
 
-/* Loads the vendored bundles once per page, three before vanta (vanta
-   expects a global THREE). Cached so a re-init never refetches. */
 let scriptsPromise: Promise<void> | null = null;
 
 function loadScript(src: string) {
@@ -64,7 +49,6 @@ function loadVanta(basePath: string) {
       await loadScript(`${basePath}/vendor/three.r134.min.js`);
       await loadScript(`${basePath}/vendor/vanta.fog.min.js`);
     })().catch((error) => {
-      /* Reset so a later theme flip can retry (e.g. transient offline). */
       scriptsPromise = null;
       throw error;
     });
@@ -72,34 +56,113 @@ function loadVanta(basePath: string) {
   return scriptsPromise;
 }
 
+function signalFog(ready: boolean) {
+  const doc = document.documentElement;
+  if (doc.hasAttribute("data-fog-signaled")) return;
+  doc.setAttribute("data-fog-signaled", "");
+  if (ready) {
+    doc.setAttribute("data-fog-live", "");
+  }
+  doc.dispatchEvent(new CustomEvent(ready ? "fog-ready" : "fog-fail"));
+}
+
+/** Canvas 2D: Subtle seismic/geological contour hairlines for Telemetry mode. */
+function TelemetryContours() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    let pointerX = 0.5;
+    let pointerY = 0.5;
+
+    const resize = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      canvas.style.width = `${window.innerWidth}px`;
+      canvas.style.height = `${window.innerHeight}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      pointerX = e.clientX / Math.max(1, window.innerWidth);
+      pointerY = e.clientY / Math.max(1, window.innerHeight);
+    };
+
+    resize();
+    window.addEventListener("resize", resize);
+    window.addEventListener("pointermove", onMove, { passive: true });
+
+    const strokes = [
+      { color: "rgba(245, 158, 11, 0.11)", width: 1.05 },
+      { color: "rgba(16, 185, 129, 0.10)", width: 1.0 },
+      { color: "rgba(34, 211, 238, 0.07)", width: 0.9 },
+    ];
+
+    const render = (time: number) => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      ctx.clearRect(0, 0, w, h);
+
+      const t = reducedMotion ? 0 : time * 0.00028;
+      const px = (pointerX - 0.5) * 22;
+      const py = (pointerY - 0.5) * 14;
+      const count = 11;
+
+      for (let i = 0; i < count; i++) {
+        const style = strokes[i % strokes.length];
+        const baseY = (h / (count + 1)) * (i + 1) + py * ((i % 3) - 1) * 0.35;
+        ctx.beginPath();
+        ctx.strokeStyle = style.color;
+        ctx.lineWidth = style.width;
+
+        for (let x = -20; x <= w + 20; x += 20) {
+          const nx = (x + px) * 0.0024;
+          const wave1 = Math.sin(nx * 1.6 + t + i * 0.6) * 22;
+          const wave2 = Math.cos(nx * 2.9 - t * 0.65 + i * 0.4) * 11;
+          const y = baseY + wave1 + wave2;
+          if (x === -20) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      if (!reducedMotion) {
+        raf = requestAnimationFrame(render);
+      }
+    };
+
+    raf = requestAnimationFrame(render);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onMove);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="pointer-events-none absolute inset-0" />;
+}
+
 export function Backdrop() {
   const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
   const hostRef = useRef<HTMLDivElement>(null);
-
-  /* The loader screens the site until the living fog has actually
-     RENDERED, so the first thing visitors see is the finished scene.
-     These signals tell it when that happened (or never will: reduced
-     motion/transparency visitors, WebGL failures, unreachable scripts).
-     Signaled at most once per page; the theme-flip re-init stays
-     silent. */
-  const signalFog = (ready: boolean) => {
-    const doc = document.documentElement;
-    if (doc.hasAttribute("data-fog-signaled")) return;
-    doc.setAttribute("data-fog-signaled", "");
-    if (ready) {
-      /* Separate flag, set ONLY on a real rendered frame: the CSS fades
-         the canvas in over the gradient base (a hard canvas pop would
-         be its own swap, exactly what this backdrop must avoid). */
-      doc.setAttribute("data-fog-live", "");
-    }
-    doc.dispatchEvent(new CustomEvent(ready ? "fog-ready" : "fog-fail"));
-  };
+  const { bgMode } = useLocale();
 
   useEffect(() => {
+    if (bgMode !== "fog") {
+      signalFog(false);
+      return;
+    }
+
     const host = hostRef.current;
     if (!host) return;
 
-    /* The living scene only exists for visitors who can enjoy it. */
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       signalFog(false);
       return;
@@ -137,9 +200,6 @@ export function Backdrop() {
           zoom: 1.1,
           ...fog,
         });
-        /* Vanta draws its first frame on its own animation loop: after
-           two of our frames the canvas has size AND paint, which is
-           exactly what the loader is waiting for. */
         requestAnimationFrame(() =>
           requestAnimationFrame(() => {
             if (cancelled) return;
@@ -148,7 +208,6 @@ export function Backdrop() {
           }),
         );
       } catch {
-        /* WebGL unavailable: the CSS fog gradient stays as the page. */
         signalFog(false);
       }
     };
@@ -157,8 +216,6 @@ export function Backdrop() {
       .then(() => {
         if (cancelled) return;
         init();
-        /* Keep document class/theme mutations observed cleanly; init()
-           no-ops unless the active fog recipe changes. */
         observer = new MutationObserver(() => {
           if (!cancelled) init();
         });
@@ -168,7 +225,6 @@ export function Backdrop() {
         });
       })
       .catch(() => {
-        /* Scripts unreachable: the CSS fog gradient stays as the page. */
         signalFog(false);
       });
 
@@ -177,11 +233,36 @@ export function Backdrop() {
       observer?.disconnect();
       effect?.destroy();
     };
-  }, [basePath]);
+  }, [basePath, bgMode]);
 
   return (
     <div aria-hidden className="backdrop">
-      <div ref={hostRef} className="vanta-host" />
+      {bgMode === "fog" ? <div ref={hostRef} className="vanta-host" /> : null}
+
+      {bgMode === "telemetry" ? (
+        <div className="absolute inset-0 bg-[#07090d]">
+          {/* Subtle engineering coordinate dot-grid */}
+          <div
+            className="absolute inset-0 opacity-50"
+            style={{
+              backgroundImage:
+                "linear-gradient(to right, rgba(34,211,238,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(34,211,238,0.045) 1px, transparent 1px), radial-gradient(circle, rgba(245,158,11,0.16) 1px, transparent 1px)",
+              backgroundSize: "56px 56px, 56px 56px, 56px 56px",
+            }}
+          />
+          {/* Calm ambient amber/emerald/cyan reservoir glow */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background:
+                "radial-gradient(ellipse 65% 48% at 18% 16%, rgba(245,158,11,0.12), transparent 68%), radial-gradient(ellipse 60% 52% at 84% 58%, rgba(16,185,129,0.11), transparent 68%), radial-gradient(ellipse 65% 45% at 40% 92%, rgba(34,211,238,0.07), transparent 68%)",
+            }}
+          />
+          {/* Fine geological / seismic contour waves */}
+          <TelemetryContours />
+        </div>
+      ) : null}
+
       <div className="backdrop-scrim" />
     </div>
   );

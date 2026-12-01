@@ -1,10 +1,10 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import { ArrowUpRight, Check, Copy, Mail } from "lucide-react";
 import { BlurText } from "@/components/ui/blur-text";
 import { magnetPull, magnetRelease, tiltGlass, untiltGlass } from "./glass";
 import {
-  DiscordIcon,
   FacebookIcon,
   GithubIcon,
   InstagramIcon,
@@ -25,23 +25,25 @@ export function ChannelIcon({ icon, className }: { icon: string; className?: str
       return <GithubIcon className={className} aria-hidden />;
     case "linkedin":
       return <LinkedinIcon className={className} aria-hidden />;
+    case "email":
+      return <Mail className={className} aria-hidden />;
     case "instagram":
       return <InstagramIcon className={className} aria-hidden />;
     case "facebook":
       return <FacebookIcon className={className} aria-hidden />;
     default:
-      return <DiscordIcon className={className} />;
+      return <Mail className={className} aria-hidden />;
   }
 }
 
 /* Each social channel wears its TRUE brand color: GitHub near-black,
-   LinkedIn blue, the Instagram gradient, Facebook blue, Discord blurple. */
+   LinkedIn blue, Email amber-gold, the Instagram gradient, Facebook blue. */
 const CHANNEL_TILES: Record<string, string> = {
   github: "tile-github",
   linkedin: "tile-linkedin",
+  email: "tile-email",
   instagram: "tile-instagram",
   facebook: "tile-facebook",
-  discord: "tile-discord",
 };
 
 /** Resolves a channel icon key to its brand tile class. Exported so the
@@ -51,8 +53,18 @@ export function channelTile(icon: string): string {
 }
 
 export function Contact() {
-  const { t, wellMode } = useLocale();
+  const { t, wellMode, locale } = useLocale();
   const isBackdrop = wellMode === "backdrop";
+  const [copiedEmail, setCopiedEmail] = useState(false);
+
+  const handleCopyEmail = (e: React.MouseEvent, email: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigator.clipboard?.writeText(email).then(() => {
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 1800);
+    }).catch(() => {});
+  };
 
   return (
     <section id="contact" aria-labelledby="contact-title">
@@ -110,38 +122,60 @@ export function Contact() {
             <span aria-hidden className="channels-tick channels-tick-end" />
           </p>
           <ul className={isBackdrop ? "grid gap-3.5 sm:grid-cols-2" : "grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3"}>
-            {t.contact.channels.map((channel, index) => (
-              <li key={`${channel.href}-${index}`}>
-                <a
-                  href={channel.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+            {t.contact.channels.map((channel, index) => {
+              const isEmail = channel.icon === "email";
+              const isExternal = !channel.href.startsWith("mailto:");
+              return (
+                <li
+                  key={`${channel.href}-${index}`}
                   onMouseMove={tiltGlass}
                   onMouseLeave={untiltGlass}
-                  className="lg tilt press lift group flex items-center gap-3.5 rounded-[20px] border border-white/10 px-5 py-4 transition-colors duration-300 hover:border-brand/35"
+                  className="lg tilt press lift group flex items-center rounded-[20px] border border-white/10 transition-colors duration-300 hover:border-brand/35"
                 >
-                  <span
-                    aria-hidden
-                    className={`tile lg ${channelTile(channel.icon)} flex size-10 shrink-0 items-center justify-center rounded-[12px] transition-transform duration-300 group-hover:scale-105`}
+                  <a
+                    href={channel.href}
+                    target={isExternal ? "_blank" : undefined}
+                    rel={isExternal ? "noopener noreferrer" : undefined}
+                    className="flex min-w-0 flex-1 items-center gap-3.5 px-4 py-3.5 sm:px-5 sm:py-4"
                   >
-                    <ChannelIcon icon={channel.icon} className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">
-                      {channel.name}
-                      <span className="sr-only"> (opens in a new tab)</span>
+                    <span
+                      aria-hidden
+                      className={`tile lg ${channelTile(channel.icon)} flex size-10 shrink-0 items-center justify-center rounded-[12px] transition-transform duration-300 group-hover:scale-105`}
+                    >
+                      <ChannelIcon icon={channel.icon} className="size-4" />
                     </span>
-                    <span className="mt-0.5 block truncate font-mono text-[12.5px] text-muted-foreground">
-                      {channel.handle}
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-sm font-semibold">
+                        {channel.name}
+                        {isExternal ? <span className="sr-only"> (opens in a new tab)</span> : null}
+                      </span>
+                      <span className="mt-0.5 block truncate font-mono text-[12.5px] text-muted-foreground">
+                        {channel.handle}
+                      </span>
                     </span>
-                  </span>
-                  <ArrowUpRight
-                    aria-hidden
-                    className="size-4 shrink-0 text-muted-foreground/60 transition-all duration-300 group-hover:text-brand rtl:-scale-x-100"
-                  />
-                </a>
-              </li>
-            ))}
+                    <ArrowUpRight
+                      aria-hidden
+                      className="size-4 shrink-0 text-muted-foreground/60 transition-all duration-300 group-hover:text-brand rtl:-scale-x-100"
+                    />
+                  </a>
+                  {isEmail ? (
+                    <button
+                      type="button"
+                      onClick={(e) => handleCopyEmail(e, channel.handle)}
+                      aria-label={locale === "ar" ? "نسخ البريد الإلكتروني" : "Copy email address"}
+                      title={locale === "ar" ? "نسخ البريد" : "Copy email"}
+                      className="press me-3 flex size-8 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-muted-foreground transition-colors hover:border-amber-500/40 hover:text-amber-300 sm:me-4"
+                    >
+                      {copiedEmail ? (
+                        <Check className="size-3.5 text-emerald-400" aria-hidden />
+                      ) : (
+                        <Copy className="size-3.5" aria-hidden />
+                      )}
+                    </button>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         </Reveal>
         </div>

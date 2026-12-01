@@ -11,12 +11,20 @@ import {
 } from "@/lib/i18n";
 
 export type WellMode = "backdrop" | "side" | "hidden";
+export type BgMode = "fog" | "telemetry";
 
 const WELL_MODES: readonly WellMode[] = ["backdrop", "side", "hidden"];
 const DEFAULT_WELL_MODE: WellMode = "backdrop";
 
+const BG_MODES: readonly BgMode[] = ["fog", "telemetry"];
+const DEFAULT_BG_MODE: BgMode = "telemetry";
+
 function isWellMode(value: unknown): value is WellMode {
   return typeof value === "string" && (WELL_MODES as readonly string[]).includes(value);
+}
+
+function isBgMode(value: unknown): value is BgMode {
+  return typeof value === "string" && (BG_MODES as readonly string[]).includes(value);
 }
 
 type LocaleContextValue = {
@@ -27,16 +35,20 @@ type LocaleContextValue = {
   wellMode: WellMode;
   setWellMode: (mode: WellMode) => void;
   cycleWellMode: () => void;
+  bgMode: BgMode;
+  setBgMode: (mode: BgMode) => void;
+  cycleBgMode: () => void;
 };
 
 const LocaleContext = createContext<LocaleContextValue | null>(null);
 
-/* The locale and wellMode live on document.documentElement as the single
-   source of truth. The bootstrap scripts in the document head set them
+/* The locale, wellMode, and bgMode live on document.documentElement as the
+   single source of truth. The bootstrap scripts in the document head set them
    before first paint from storage or defaults, and they are read here as
    external stores, so no state is duplicated inside React. */
 let listeners: Array<() => void> = [];
 let wellModeListeners: Array<() => void> = [];
+let bgModeListeners: Array<() => void> = [];
 
 function subscribeLocale(listener: () => void) {
   listeners.push(listener);
@@ -70,12 +82,33 @@ function getServerWellModeSnapshot(): WellMode {
   return DEFAULT_WELL_MODE;
 }
 
+function subscribeBgMode(listener: () => void) {
+  bgModeListeners.push(listener);
+  return () => {
+    bgModeListeners = bgModeListeners.filter((item) => item !== listener);
+  };
+}
+
+function getBgModeSnapshot(): BgMode {
+  const current = document.documentElement.dataset.bgMode;
+  return isBgMode(current) ? current : DEFAULT_BG_MODE;
+}
+
+function getServerBgModeSnapshot(): BgMode {
+  return DEFAULT_BG_MODE;
+}
+
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const locale = useSyncExternalStore(subscribeLocale, getLocaleSnapshot, getServerLocaleSnapshot);
   const wellMode = useSyncExternalStore(
     subscribeWellMode,
     getWellModeSnapshot,
     getServerWellModeSnapshot,
+  );
+  const bgMode = useSyncExternalStore(
+    subscribeBgMode,
+    getBgModeSnapshot,
+    getServerBgModeSnapshot,
   );
 
   const setLocale = useCallback((next: Locale) => {
@@ -118,6 +151,23 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     setWellMode(next);
   }, [setWellMode]);
 
+  const setBgMode = useCallback((mode: BgMode) => {
+    try {
+      localStorage.setItem("bg-mode", mode);
+    } catch {
+      /* storage unavailable, the choice lives for this visit only */
+    }
+    document.documentElement.dataset.bgMode = mode;
+    for (const listener of bgModeListeners) {
+      listener();
+    }
+  }, []);
+
+  const cycleBgMode = useCallback(() => {
+    const current = getBgModeSnapshot();
+    setBgMode(current === "fog" ? "telemetry" : "fog");
+  }, [setBgMode]);
+
   const value = useMemo<LocaleContextValue>(
     () => ({
       locale,
@@ -127,8 +177,11 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
       wellMode,
       setWellMode,
       cycleWellMode,
+      bgMode,
+      setBgMode,
+      cycleBgMode,
     }),
-    [locale, setLocale, wellMode, setWellMode, cycleWellMode],
+    [locale, setLocale, wellMode, setWellMode, cycleWellMode, bgMode, setBgMode, cycleBgMode],
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;

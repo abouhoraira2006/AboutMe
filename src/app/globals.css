@@ -504,7 +504,7 @@ html[lang="ar"] .leading-tight {
  *   .tile-wine / .tile-rose / .tile-crimson / .tile-blush / .tile-slate:
  *     Harmonized obsidian-amber-emerald-cyan-slate variants so existing
  *     components stay cohesive with zero stray pink or crimson.
- *   .tile-github / -linkedin / -instagram / -facebook / -discord:
+ *   .tile-github / -linkedin / -email / -instagram / -facebook:
  *     True social network brand liveries.
  * ------------------------------------------------------------------ */
 .tile {
@@ -577,8 +577,8 @@ html[lang="ar"] .leading-tight {
   background-image: linear-gradient(180deg, rgb(59 147 247 / 0.88), rgb(21 103 208 / 0.92));
 }
 
-.tile-discord {
-  background-image: linear-gradient(180deg, rgb(124 134 245 / 0.88), rgb(88 101 242 / 0.92));
+.tile-email {
+  background-image: linear-gradient(180deg, rgb(245 158 11 / 0.9), rgb(180 83 9 / 0.94));
 }
 
 /* ------------------------------------------------------------------ *

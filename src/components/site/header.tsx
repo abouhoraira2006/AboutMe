@@ -205,7 +205,7 @@ export function Header() {
               className="size-3.5 shrink-0 rtl:scale-x-[-1]"
               aria-hidden
             />
-            <span className="whitespace-nowrap">{t.wellMode[wellMode]}</span>
+            <span className="hidden whitespace-nowrap sm:inline">{t.wellMode[wellMode]}</span>
           </button>
           <LangSwitcher />
           <DropdownMenu>
@@ -271,11 +271,11 @@ export function Header() {
               </span>
               <span
                 aria-hidden
-                className="hidden shrink-0 text-white/20 min-[420px]:inline"
+                className="hidden shrink-0 text-white/20 min-[360px]:inline"
               >
                 |
               </span>
-              <span className="hidden truncate font-medium text-amber-300/90 min-[420px]:inline">
+              <span className="hidden truncate font-medium text-amber-300/90 min-[360px]:inline">
                 {activeStation.petrolTitle}
               </span>
               <span
@@ -305,7 +305,7 @@ export function Header() {
                     aria-label={`${t.depthRuler.jumpLabel}: ${depthLabel} — ${station.petrolTitle}`}
                     aria-current={isCurrent ? "true" : undefined}
                     title={`${depthLabel} · ${station.petrolTitle}`}
-                    className="press flex h-5 items-center justify-center rounded-full px-0.5 focus-visible:outline-none"
+                    className="press flex h-6 items-center justify-center rounded-full px-1 focus-visible:outline-none"
                   >
                     <span
                       aria-hidden

@@ -126,9 +126,9 @@ const en = {
         cmd: "contact",
         label: "Connect",
         lines: [
+          "Email    : abouhoraira2006@gmail.com",
           "LinkedIn : linkedin.com/in/hammi-abou-houraira",
           "GitHub   : github.com/hammi2 | github.com/abouhoraira2006",
-          "Discord  : @different.py",
           "Status   : Open to software roles, freelance & collaborations",
         ],
       },
@@ -216,9 +216,9 @@ const en = {
       { name: "GitHub", handle: "@hammi2", href: "https://github.com/hammi2", icon: "github" },
       { name: "GitHub", handle: "@abouhoraira2006", href: "https://github.com/abouhoraira2006", icon: "github" },
       { name: "LinkedIn", handle: "in/hammi-abou-houraira", href: "https://www.linkedin.com/in/hammi-abou-houraira/", icon: "linkedin" },
+      { name: "Email", handle: "abouhoraira2006@gmail.com", href: "mailto:abouhoraira2006@gmail.com", icon: "email" },
       { name: "Instagram", handle: "@x_abou_hou_raira", href: "https://www.instagram.com/x_abou_hou_raira", icon: "instagram" },
       { name: "Facebook", handle: "abouhoraira.hammi", href: "https://www.facebook.com/abouhoraira.hammi", icon: "facebook" },
-      { name: "Discord", handle: "@different.py", href: "https://discordapp.com/users/different.py", icon: "discord" },
     ],
   },
   depthRuler: {
@@ -412,9 +412,9 @@ const ar: Dictionary = {
         cmd: "contact",
         label: "تواصل",
         lines: [
+          "البريد   : abouhoraira2006@gmail.com",
           "LinkedIn : linkedin.com/in/hammi-abou-houraira",
           "GitHub   : github.com/hammi2 | github.com/abouhoraira2006",
-          "Discord  : @different.py",
           "الحالة   : متاح لفرص العمل الهندسية والبرمجية والتعاون التقني",
         ],
       },
@@ -502,9 +502,9 @@ const ar: Dictionary = {
       { name: "GitHub", handle: "@hammi2", href: "https://github.com/hammi2", icon: "github" },
       { name: "GitHub", handle: "@abouhoraira2006", href: "https://github.com/abouhoraira2006", icon: "github" },
       { name: "LinkedIn", handle: "in/hammi-abou-houraira", href: "https://www.linkedin.com/in/hammi-abou-houraira/", icon: "linkedin" },
+      { name: "البريد الإلكتروني", handle: "abouhoraira2006@gmail.com", href: "mailto:abouhoraira2006@gmail.com", icon: "email" },
       { name: "Instagram", handle: "@x_abou_hou_raira", href: "https://www.instagram.com/x_abou_hou_raira", icon: "instagram" },
       { name: "Facebook", handle: "abouhoraira.hammi", href: "https://www.facebook.com/abouhoraira.hammi", icon: "facebook" },
-      { name: "Discord", handle: "@different.py", href: "https://discordapp.com/users/different.py", icon: "discord" },
     ],
   },
   depthRuler: {
