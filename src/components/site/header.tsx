@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { EyeOff, Layers, Menu, PanelLeft } from "lucide-react";
+import { Menu, PanelLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -18,7 +18,7 @@ function formatDepth(depth: number): string {
 }
 
 export function Header() {
-  const { t, wellMode, cycleWellMode } = useLocale();
+  const { t, wellMode, setWellMode } = useLocale();
   const stations = t.depthRuler.stations;
   const [active, setActive] = useState("");
   const [activeStationId, setActiveStationId] = useState<string>(
@@ -128,9 +128,6 @@ export function Header() {
   const activeStation =
     stations.find((station) => station.id === activeStationId) ?? stations[0];
 
-  const WellModeIcon =
-    wellMode === "side" ? PanelLeft : wellMode === "hidden" ? EyeOff : Layers;
-
   return (
     <header className="well-header-shift sticky top-0 z-50 px-3 pt-3 transition-[padding] duration-300 sm:px-4 sm:pt-4">
       {/* Floating obsidian glass capsule: permanent Liquid Glass showcase
@@ -189,24 +186,6 @@ export function Header() {
         </nav>
 
         <div className="flex items-center gap-1.5 sm:gap-2">
-          <button
-            type="button"
-            onClick={cycleWellMode}
-            aria-label={t.wellMode.switchTitle}
-            title={t.wellMode.switchTitle}
-            className={cn(
-              "lg press flex h-8 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-semibold transition-colors",
-              wellMode === "hidden"
-                ? "text-muted-foreground hover:text-foreground"
-                : "text-amber-300/95 hover:text-amber-200",
-            )}
-          >
-            <WellModeIcon
-              className="size-3.5 shrink-0 rtl:scale-x-[-1]"
-              aria-hidden
-            />
-            <span className="hidden whitespace-nowrap sm:inline">{t.wellMode[wellMode]}</span>
-          </button>
           <LangSwitcher />
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
@@ -246,9 +225,9 @@ export function Header() {
       </div>
 
       {/* Sleek 1-line Top Telemetry Strip beneath the floating header capsule */}
-      {wellMode !== "hidden" && activeStation ? (
+      {activeStation ? (
         <div className="mx-auto mt-2 max-w-2xl sm:max-w-3xl">
-          <div className="lg flex h-8 items-center justify-between gap-2 rounded-full px-3 text-[11px] sm:gap-3 sm:px-3.5">
+          <div className="lg flex h-8 items-center justify-between gap-2 rounded-full ps-3 pe-1.5 text-[11px] sm:gap-3 sm:ps-3.5 sm:pe-2">
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
               <span
                 aria-hidden
@@ -289,36 +268,57 @@ export function Header() {
               </span>
             </div>
 
-            <div
-              role="navigation"
-              aria-label={t.depthRuler.jumpLabel}
-              className="flex shrink-0 items-center gap-1"
-            >
-              {stations.map((station) => {
-                const isCurrent = station.id === activeStation.id;
-                const depthLabel = `${formatDepth(station.depth)} m`;
-                return (
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <div
+                role="navigation"
+                aria-label={t.depthRuler.jumpLabel}
+                className="flex shrink-0 items-center gap-0.5 sm:gap-1"
+              >
+                {stations.map((station) => {
+                  const isCurrent = station.id === activeStation.id;
+                  const depthLabel = `${formatDepth(station.depth)} m`;
+                  return (
+                    <button
+                      key={station.id}
+                      type="button"
+                      onClick={() => jumpToStation(station.sectionId, station.id)}
+                      aria-label={`${t.depthRuler.jumpLabel}: ${depthLabel} — ${station.petrolTitle}`}
+                      aria-current={isCurrent ? "true" : undefined}
+                      title={`${depthLabel} · ${station.petrolTitle}`}
+                      className="press flex h-6 items-center justify-center rounded-full px-1 focus-visible:outline-none"
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "block rounded-full transition-all duration-200",
+                          isCurrent
+                            ? "h-1.5 w-4 bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.75)]"
+                            : "size-1.5 bg-white/30 hover:bg-emerald-400/85",
+                        )}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+
+              {wellMode === "backdrop" ? (
+                <>
+                  <span aria-hidden className="hidden h-3.5 w-px bg-white/15 xl:block" />
                   <button
-                    key={station.id}
                     type="button"
-                    onClick={() => jumpToStation(station.sectionId, station.id)}
-                    aria-label={`${t.depthRuler.jumpLabel}: ${depthLabel} — ${station.petrolTitle}`}
-                    aria-current={isCurrent ? "true" : undefined}
-                    title={`${depthLabel} · ${station.petrolTitle}`}
-                    className="press flex h-6 items-center justify-center rounded-full px-1 focus-visible:outline-none"
+                    onClick={() => setWellMode("side")}
+                    aria-label={t.wellMode.switchTitle}
+                    title={t.wellMode.switchTitle}
+                    className="press hidden h-6 shrink-0 items-center gap-1 rounded-full bg-amber-500/12 px-2 text-[10.5px] font-semibold text-amber-300/95 transition-colors hover:bg-amber-500/20 hover:text-amber-200 xl:flex"
                   >
-                    <span
+                    <PanelLeft
+                      className="size-3 shrink-0 rtl:scale-x-[-1]"
                       aria-hidden
-                      className={cn(
-                        "block rounded-full transition-all duration-200",
-                        isCurrent
-                          ? "h-1.5 w-4 bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.75)]"
-                          : "size-1.5 bg-white/30 hover:bg-emerald-400/85",
-                      )}
                     />
+                    <span className="whitespace-nowrap">{t.wellMode.side}</span>
                   </button>
-                );
-              })}
+                </>
+              ) : null}
             </div>
           </div>
         </div>

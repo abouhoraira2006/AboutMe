@@ -114,7 +114,7 @@ export const viewport: Viewport = {
 const localeBootstrap = `(function(){try{var s=null;try{s=localStorage.getItem("locale")}catch(e){}if(!s){var n=(navigator.language||"en").toLowerCase();s=n.indexOf("ar")===0?"ar":"en"}if(s!=="en"&&s!=="ar"){s="en"}var d=document.documentElement;d.lang=s;d.dir=s==="ar"?"rtl":"ltr";if(s==="ar"){d.setAttribute("data-lang-ar","")}}catch(e){}})()`;
 
 /* Runs before first paint: restores the saved wellbore display mode. */
-const wellModeBootstrap = `(function(){try{var m=null;try{m=localStorage.getItem("well-mode")}catch(e){}if(m!=="backdrop"&&m!=="side"&&m!=="hidden"){m="backdrop"}document.documentElement.dataset.wellMode=m}catch(e){}})()`;
+const wellModeBootstrap = `(function(){try{var m=null;try{m=localStorage.getItem("well-mode")}catch(e){}if(m!=="backdrop"&&m!=="side"){m="backdrop"}document.documentElement.dataset.wellMode=m}catch(e){}})()`;
 
 /* Active background mode ("telemetry" | "fog"). Change to "fog" anytime to restore the original Vanta.fog backdrop. */
 const bgModeBootstrap = `(function(){try{document.documentElement.dataset.bgMode="telemetry"}catch(e){}})()`;

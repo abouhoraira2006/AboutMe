@@ -92,7 +92,6 @@ const STRIP_DATA: Record<
 
 export function WellboreStrip({ zone }: { zone: StripZone }) {
   const { locale, wellMode } = useLocale();
-  if (wellMode === "hidden") return null;
 
   const data = STRIP_DATA[locale][zone];
   const isBackdrop = wellMode === "backdrop";

@@ -1,11 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Minimize2 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useLocale } from "@/components/site/providers";
+import { useLocale, type WellMode } from "@/components/site/providers";
 import { WellboreSchematic } from "@/components/log/wellbore-schematic";
-
-type WellMode = "backdrop" | "side" | "hidden";
 
 const STATION_OFFSETS = [6, 24, 48, 70, 90];
 
@@ -30,11 +29,7 @@ function formatDepth(depth: number): string {
  * telemetry lives solely in the 1-line Top Telemetry Strip under the Header.
  */
 export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
-  const localeCtx = useLocale() as ReturnType<typeof useLocale> & {
-    wellMode?: WellMode;
-  };
-  const { t } = localeCtx;
-  const wellMode: WellMode = localeCtx.wellMode ?? "backdrop";
+  const { t, locale, wellMode, setWellMode } = useLocale();
 
   const ruler = t.depthRuler;
   const stations = ruler.stations;
@@ -55,7 +50,6 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
   }, [activeId]);
 
   useEffect(() => {
-    if (wellMode === "hidden") return;
     let raf = 0;
 
     const update = () => {
@@ -142,10 +136,6 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
       block: "start",
     });
   }, []);
-
-  if (wellMode === "hidden") {
-    return null;
-  }
 
   if (wellMode === "backdrop") {
     return (
@@ -297,6 +287,16 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
 
         {/* Right/end wellbore schematic column */}
         <div className="absolute inset-y-0 start-16 end-0">
+          <button
+            type="button"
+            onClick={() => setWellMode("backdrop")}
+            aria-label={locale === "ar" ? "إرجاع البئر للوسط" : "Return well to center"}
+            title={locale === "ar" ? "إرجاع البئر للوسط" : "Return to center"}
+            className="press absolute end-2 top-3 z-20 inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-[#0d1117]/90 px-2.5 py-1 font-mono text-[10px] font-semibold text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.2)] transition-colors hover:border-amber-400/60 hover:bg-amber-500/15"
+          >
+            <Minimize2 className="size-3 shrink-0" aria-hidden />
+            <span>{locale === "ar" ? "إرجاع" : "Center"}</span>
+          </button>
           <WellboreSchematic
             variant="corridor"
             activeIndex={displayIndex}

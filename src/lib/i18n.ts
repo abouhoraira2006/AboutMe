@@ -46,10 +46,10 @@ const en = {
   },
   wellMode: {
     label: "Well",
-    backdrop: "Backdrop",
-    side: "Side",
+    backdrop: "Center",
+    side: "Extend",
     hidden: "Off",
-    switchTitle: "Switch wellbore view (Backdrop / Side / Off)",
+    switchTitle: "Extend wellbore to side panel",
   },
   hud: {
     top: "Back to top",
@@ -332,10 +332,10 @@ const ar: Dictionary = {
   },
   wellMode: {
     label: "البئر",
-    backdrop: "خلفية",
-    side: "جانبي",
+    backdrop: "وسط",
+    side: "توسيع",
     hidden: "إخفاء",
-    switchTitle: "تبديل عرض البئر (خلفية / جانبي / إخفاء)",
+    switchTitle: "توسيع البئر إلى الجانب",
   },
   hud: {
     top: "العودة إلى الأعلى",

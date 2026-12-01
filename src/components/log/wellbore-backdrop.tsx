@@ -77,8 +77,6 @@ const FALLBACK_WELLBORE: Record<"en" | "ar", WellboreLabels> = {
   },
 };
 
-const PERFORATION_X = [420, 495, 570, 645, 720, 795, 870, 945];
-
 /**
  * Full-page Geological Rock Strata & Bottom Hassi Messaoud Reservoir Horizon (`z-0`).
  *
@@ -110,7 +108,6 @@ export function WellboreBackdrop() {
   const stations = t.depthRuler.stations;
 
   useEffect(() => {
-    if (wellMode === "hidden") return;
     let raf = 0;
 
     const update = () => {
@@ -170,10 +167,6 @@ export function WellboreBackdrop() {
       if (raf) cancelAnimationFrame(raf);
     };
   }, [stations, wellMode]);
-
-  if (wellMode === "hidden") {
-    return null;
-  }
 
   return (
     <div
@@ -439,8 +432,9 @@ export function WellboreBackdrop() {
           />
         </svg>
 
-        {/* Subsurface completion cross-section aligned over the content area
-            (.well-content-shift shifts cleanly 280px only when wellMode === "side" on xl+). */}
+        {/* Reservoir inflow cross-section: hydrocarbons flow from both flanks
+            of the Cambrian Ra pay sand directly into the central wellbore
+            at x = 560 (50%) and rise into the site's production tubing. */}
         <div
           className={cn(
             "relative mx-auto h-full max-w-5xl transition-[padding] duration-300",
@@ -454,140 +448,138 @@ export function WellboreBackdrop() {
             className="absolute inset-x-0 bottom-0 h-full w-full"
           >
             <defs>
-              <linearGradient id="liner-flow" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="rgba(34, 211, 238, 0.22)" />
-                <stop offset="35%" stopColor="rgba(16, 185, 129, 0.26)" />
-                <stop offset="100%" stopColor="rgba(245, 158, 11, 0.42)" />
+              <linearGradient id="reservoir-inflow-left" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="rgba(245, 158, 11, 0)" />
+                <stop offset="60%" stopColor="rgba(245, 158, 11, 0.32)" />
+                <stop offset="100%" stopColor="rgba(251, 191, 36, 0.55)" />
               </linearGradient>
+              <linearGradient id="reservoir-inflow-right" x1="1" y1="0" x2="0" y2="0">
+                <stop offset="0%" stopColor="rgba(245, 158, 11, 0)" />
+                <stop offset="60%" stopColor="rgba(245, 158, 11, 0.32)" />
+                <stop offset="100%" stopColor="rgba(251, 191, 36, 0.55)" />
+              </linearGradient>
+              <radialGradient id="central-intake-glow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgba(251, 191, 36, 0.42)" />
+                <stop offset="55%" stopColor="rgba(16, 185, 129, 0.16)" />
+                <stop offset="100%" stopColor="rgba(7, 9, 13, 0)" />
+              </radialGradient>
             </defs>
 
-            {/* 7" Production Casing entering through Cap Rock (~3,250 m) */}
-            <path
-              d="M 118 28 Q 165 86 226 122"
-              fill="none"
-              stroke="rgba(34, 211, 238, 0.28)"
-              strokeWidth="24"
-              strokeLinecap="butt"
-            />
-            <path
-              d="M 118 28 Q 165 86 226 122"
-              fill="none"
-              stroke="rgba(7, 9, 13, 0.82)"
-              strokeWidth="18"
+            {/* Glowing intake zone where central wellbore meets Cambrian Ra sand */}
+            <ellipse
+              cx="560"
+              cy="176"
+              rx="140"
+              ry="72"
+              fill="url(#central-intake-glow)"
             />
 
-            {/* 7" Casing Shoe flares */}
-            <polygon
-              points="214,104 236,112 222,126"
-              fill="rgba(34, 211, 238, 0.28)"
-              stroke="rgba(34, 211, 238, 0.5)"
-              strokeWidth="1"
-            />
-            <polygon
-              points="200,126 224,136 210,142"
-              fill="rgba(34, 211, 238, 0.28)"
-              stroke="rgba(34, 211, 238, 0.5)"
-              strokeWidth="1"
-            />
-
-            {/* Liner Hanger slips & packer seal inside 7" Casing Shoe */}
-            <rect
-              x="212"
-              y="112"
-              width="28"
-              height="24"
-              rx="3"
-              transform="rotate(28 226 124)"
-              fill="rgba(245, 158, 11, 0.2)"
-              stroke="rgba(251, 191, 36, 0.52)"
-              strokeWidth="1.4"
-            />
-
-            {/* 4-1/2" Perforated Liner building angle into horizontal Cambrian Ra sand */}
-            <path
-              d="M 220 120 Q 290 162 375 162 L 990 162"
-              fill="none"
-              stroke="rgba(245, 158, 11, 0.36)"
-              strokeWidth="14"
-              strokeLinecap="round"
-            />
-            <path
-              d="M 220 120 Q 290 162 375 162 L 990 162"
-              fill="none"
-              stroke="rgba(7, 9, 13, 0.85)"
-              strokeWidth="9"
-              strokeLinecap="round"
-            />
-            {/* Glowing hydrocarbon stream inside the liner */}
-            <path
-              d="M 220 120 Q 290 162 375 162 L 984 162"
-              fill="none"
-              stroke="url(#liner-flow)"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-
-            {/* Liner float shoe / bullnose tip */}
-            <circle
-              cx="992"
-              cy="162"
-              r="5.5"
-              fill="rgba(245, 158, 11, 0.35)"
-              stroke="rgba(251, 191, 36, 0.55)"
-              strokeWidth="1.2"
-            />
-
-            {/* Crisp Radial Perforations firing into Cambrian Ra pay sand */}
-            {PERFORATION_X.map((x) => (
-              <g key={x}>
-                {/* Upper perforation jet */}
-                <polygon
-                  points={`${x - 3},154 ${x},120 ${x + 3},154`}
-                  fill="rgba(245, 158, 11, 0.22)"
-                  stroke="rgba(251, 191, 36, 0.45)"
-                  strokeWidth="0.9"
-                />
-                {/* Lower perforation jet */}
-                <polygon
-                  points={`${x - 3},170 ${x},204 ${x + 3},170`}
-                  fill="rgba(245, 158, 11, 0.22)"
-                  stroke="rgba(251, 191, 36, 0.45)"
-                  strokeWidth="0.9"
-                />
-                {/* Hydrocarbon inflow pore spark */}
-                <circle cx={x} cy={117} r="1.4" fill="rgba(251, 191, 36, 0.65)" />
-                <circle cx={x} cy={207} r="1.4" fill="rgba(251, 191, 36, 0.65)" />
+            {/* Left flank reservoir flow streamlines converging into central wellbore */}
+            {[
+              { path: "M 70 218 Q 320 205 552 178", dur: "4.4s", begin: "0s" },
+              { path: "M 95 178 Q 330 176 552 162", dur: "3.9s", begin: "-1.2s" },
+              { path: "M 135 142 Q 350 152 552 148", dur: "4.2s", begin: "-2.4s" },
+              { path: "M 110 250 Q 340 226 552 192", dur: "4.8s", begin: "-0.7s" },
+            ].map((stream, i) => (
+              <g key={`l-${i}`}>
+                <path
+                  d={stream.path}
+                  fill="none"
+                  stroke="url(#reservoir-inflow-left)"
+                  strokeWidth="1.2"
+                  strokeDasharray="6 10"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="32"
+                    to="0"
+                    dur="2.2s"
+                    repeatCount="indefinite"
+                  />
+                </path>
+                <circle r="2.6" fill="rgba(251, 191, 36, 0.92)">
+                  <animateMotion dur={stream.dur} begin={stream.begin} repeatCount="indefinite" path={stream.path} />
+                </circle>
+                <circle r="1.9" fill="rgba(16, 185, 129, 0.85)">
+                  <animateMotion dur={stream.dur} begin={`${parseFloat(stream.begin) - 2}s`} repeatCount="indefinite" path={stream.path} />
+                </circle>
               </g>
+            ))}
+
+            {/* Right flank reservoir flow streamlines converging into central wellbore */}
+            {[
+              { path: "M 1050 218 Q 800 205 568 178", dur: "4.4s", begin: "-0.4s" },
+              { path: "M 1025 178 Q 790 176 568 162", dur: "3.9s", begin: "-1.7s" },
+              { path: "M 985 142 Q 770 152 568 148", dur: "4.2s", begin: "-2.9s" },
+              { path: "M 1010 250 Q 780 226 568 192", dur: "4.8s", begin: "-1.1s" },
+            ].map((stream, i) => (
+              <g key={`r-${i}`}>
+                <path
+                  d={stream.path}
+                  fill="none"
+                  stroke="url(#reservoir-inflow-right)"
+                  strokeWidth="1.2"
+                  strokeDasharray="6 10"
+                >
+                  <animate
+                    attributeName="stroke-dashoffset"
+                    from="32"
+                    to="0"
+                    dur="2.2s"
+                    repeatCount="indefinite"
+                  />
+                </path>
+                <circle r="2.6" fill="rgba(251, 191, 36, 0.92)">
+                  <animateMotion dur={stream.dur} begin={stream.begin} repeatCount="indefinite" path={stream.path} />
+                </circle>
+                <circle r="1.9" fill="rgba(16, 185, 129, 0.85)">
+                  <animateMotion dur={stream.dur} begin={`${parseFloat(stream.begin) - 2}s`} repeatCount="indefinite" path={stream.path} />
+                </circle>
+              </g>
+            ))}
+
+            {/* Upward production flow rising into the site's central tubing */}
+            {[
+              { x: 556, dur: "2.4s", begin: "0s", color: "rgba(251, 191, 36, 0.95)", r: 2.8 },
+              { x: 564, dur: "2.4s", begin: "-0.8s", color: "rgba(16, 185, 129, 0.9)", r: 2.2 },
+              { x: 560, dur: "2.4s", begin: "-1.6s", color: "rgba(245, 158, 11, 0.95)", r: 3.0 },
+            ].map((up, i) => (
+              <circle key={`up-${i}`} cx={up.x} cy="175" r={up.r} fill={up.color}>
+                <animate
+                  attributeName="cy"
+                  values="192;18"
+                  dur={up.dur}
+                  begin={up.begin}
+                  repeatCount="indefinite"
+                />
+                <animate
+                  attributeName="opacity"
+                  values="0.2;1;0"
+                  dur={up.dur}
+                  begin={up.begin}
+                  repeatCount="indefinite"
+                />
+              </circle>
             ))}
           </svg>
 
-          {/* Clean localized HTML micro-annotations positioned cleanly above
-              Footer's mist & copyright */}
+          {/* Clean localized micro-annotations above the Footer */}
           <div className="pointer-events-none absolute inset-x-4 top-6 flex justify-end font-mono text-[10px] tracking-wider sm:inset-x-8">
             <span className="rounded border border-cyan-400/25 bg-[#07090d]/80 px-2 py-0.5 text-cyan-300/80 whitespace-nowrap">
               {locale === "ar" ? "~3,250 م · طبقة الغطاء Cap Rock" : "~3,250 m · Cap Rock Seal"}
             </span>
           </div>
 
-          <div className="absolute inset-x-4 bottom-[118px] flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider sm:inset-x-8 sm:bottom-[130px]">
-            <div className="flex flex-wrap items-center gap-2 text-cyan-300/80">
-              <span className="rounded border border-cyan-400/25 bg-[#07090d]/85 px-2 py-0.5 whitespace-nowrap">
-                {labels.prodCasing}
+          <div className="well-content-shift absolute inset-x-0 bottom-[118px] sm:bottom-[130px]">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-6 font-mono text-[10px] tracking-wider sm:px-8">
+              <span className="rounded border border-amber-400/30 bg-[#07090d]/85 px-2.5 py-0.5 text-amber-300/85 whitespace-nowrap">
+                {labels.strataPay}
               </span>
-              <span className="hidden rounded border border-amber-400/30 bg-[#07090d]/85 px-2 py-0.5 text-amber-300/85 whitespace-nowrap sm:inline">
-                {labels.linerHanger}
-              </span>
-              <span className="rounded border border-amber-400/30 bg-[#07090d]/85 px-2 py-0.5 text-amber-300/90 whitespace-nowrap">
-                {labels.liner}
-              </span>
-              <span className="hidden rounded border border-amber-400/25 bg-[#07090d]/85 px-2 py-0.5 text-amber-300/80 whitespace-nowrap lg:inline">
-                {labels.perforated}
+
+              <span className="rounded border border-amber-500/40 bg-[#07090d]/90 px-2.5 py-0.5 text-amber-300 whitespace-nowrap">
+                {labels.reservoir}
               </span>
             </div>
-
-            <span className="rounded border border-amber-500/40 bg-[#07090d]/90 px-2.5 py-0.5 text-amber-300 whitespace-nowrap">
-              {labels.reservoir}
-            </span>
           </div>
         </div>
       </div>

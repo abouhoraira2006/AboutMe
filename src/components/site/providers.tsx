@@ -10,10 +10,10 @@ import {
   type Locale,
 } from "@/lib/i18n";
 
-export type WellMode = "backdrop" | "side" | "hidden";
+export type WellMode = "backdrop" | "side";
 export type BgMode = "fog" | "telemetry";
 
-const WELL_MODES: readonly WellMode[] = ["backdrop", "side", "hidden"];
+const WELL_MODES: readonly WellMode[] = ["backdrop", "side"];
 const DEFAULT_WELL_MODE: WellMode = "backdrop";
 
 const BG_MODES: readonly BgMode[] = ["fog", "telemetry"];
@@ -139,16 +139,11 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const cycleWellMode = useCallback(() => {
     const current = getWellModeSnapshot();
     const isDesktop = typeof window !== "undefined" && window.innerWidth >= 1280;
-    const next: WellMode = isDesktop
-      ? current === "backdrop"
-        ? "side"
-        : current === "side"
-          ? "hidden"
-          : "backdrop"
-      : current === "backdrop" || current === "side"
-        ? "hidden"
-        : "backdrop";
-    setWellMode(next);
+    if (!isDesktop) {
+      setWellMode("backdrop");
+      return;
+    }
+    setWellMode(current === "backdrop" ? "side" : "backdrop");
   }, [setWellMode]);
 
   const setBgMode = useCallback((mode: BgMode) => {
