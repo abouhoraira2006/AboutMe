@@ -373,68 +373,105 @@ export function WellboreBackdrop() {
           }}
         />
 
-        {/* Full-width structural anticline contours & cap rock horizon */}
+        {/* Full-width realistic Cambrian Ra Anticline Reservoir (Gas Cap + Oil Zone + Aquifer) */}
         <svg
           viewBox="0 0 1440 340"
           preserveAspectRatio="xMidYMax slice"
           className="absolute inset-x-0 bottom-0 h-full w-full"
         >
           <defs>
-            <linearGradient id="reservoir-anticline-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="rgba(245, 158, 11, 0.12)" />
-              <stop offset="65%" stopColor="rgba(217, 119, 6, 0.05)" />
-              <stop offset="100%" stopColor="rgba(7, 9, 13, 0)" />
+            {/* Anticline trap clip-path so Gas / Oil / Water sit cleanly inside the dome */}
+            <clipPath id="anticline-trap-clip">
+              <path d="M-60 230 Q 360 72 720 88 T 1500 226 L 1500 340 L -60 340 Z" />
+            </clipPath>
+
+            {/* Gas Cap gradient (emerald/cyan) */}
+            <linearGradient id="reservoir-gas-cap" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(16, 185, 129, 0.28)" />
+              <stop offset="70%" stopColor="rgba(34, 211, 238, 0.14)" />
+              <stop offset="100%" stopColor="rgba(16, 185, 129, 0.06)" />
             </linearGradient>
+
+            {/* Oil Leg gradient (rich crude amber/gold) */}
+            <linearGradient id="reservoir-oil-leg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(245, 158, 11, 0.34)" />
+              <stop offset="55%" stopColor="rgba(217, 119, 6, 0.24)" />
+              <stop offset="100%" stopColor="rgba(146, 64, 14, 0.16)" />
+            </linearGradient>
+
+            {/* Water / Aquifer gradient */}
+            <linearGradient id="reservoir-water-zone" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(14, 116, 144, 0.20)" />
+              <stop offset="100%" stopColor="rgba(7, 9, 13, 0.05)" />
+            </linearGradient>
+
+            {/* Sandstone pore stipple */}
+            <pattern id="sandstone-pores" width="24" height="24" patternUnits="userSpaceOnUse">
+              <circle cx="4" cy="5" r="0.8" fill="rgba(251, 191, 36, 0.16)" />
+              <circle cx="15" cy="9" r="0.7" fill="rgba(245, 158, 11, 0.12)" />
+              <circle cx="9" cy="18" r="0.9" fill="rgba(16, 185, 129, 0.10)" />
+              <circle cx="20" cy="20" r="0.6" fill="rgba(251, 191, 36, 0.14)" />
+            </pattern>
           </defs>
 
-          {/* Cap rock seal zone above ~3,250 m unconformity */}
+          {/* Impermeable Cap Rock Seal above the anticline */}
           <path
-            d="M-60 98 Q 360 30 720 46 T 1500 104 L 1500 0 L -60 0 Z"
+            d="M-60 218 Q 360 58 720 74 T 1500 214 L 1500 0 L -60 0 Z"
             fill="url(#wellbore-caprock)"
-            opacity="0.16"
+            opacity="0.20"
           />
 
-          {/* Hydrocarbon-saturated anticline dome */}
-          <path
-            d="M-60 205 Q 380 96 720 116 T 1500 200 L 1500 340 L -60 340 Z"
-            fill="url(#reservoir-anticline-fill)"
-          />
+          {/* Layered Gas Cap / Oil Leg / Water Aquifer clipped inside the Cambrian Ra dome */}
+          <g clipPath="url(#anticline-trap-clip)">
+            {/* 1. Gas Cap (y: 80..152) */}
+            <rect x="-60" y="70" width="1560" height="82" fill="url(#reservoir-gas-cap)" />
+            {/* 2. Oil Pay Zone (y: 152..236) */}
+            <rect x="-60" y="152" width="1560" height="84" fill="url(#reservoir-oil-leg)" />
+            {/* 3. Formation Water / Aquifer (y: 236..340) */}
+            <rect x="-60" y="236" width="1560" height="104" fill="url(#reservoir-water-zone)" />
+            {/* Porous sandstone grain texture */}
+            <rect x="-60" y="70" width="1560" height="270" fill="url(#sandstone-pores)" />
 
-          {/* Top seal / Cap rock boundary (~3,250 m) */}
-          <path
-            d="M-60 116 Q 360 44 720 62 T 1500 122"
-            fill="none"
-            stroke="rgba(34, 211, 238, 0.24)"
-            strokeWidth="1.2"
-            strokeDasharray="6 6"
-          />
+            {/* Gas-Oil Contact (GOC) */}
+            <line
+              x1="-60"
+              y1="152"
+              x2="1500"
+              y2="152"
+              stroke="rgba(16, 185, 129, 0.45)"
+              strokeWidth="1.2"
+              strokeDasharray="8 5"
+            />
+            {/* Oil-Water Contact (OWC) */}
+            <line
+              x1="-60"
+              y1="236"
+              x2="1500"
+              y2="236"
+              stroke="rgba(34, 211, 238, 0.35)"
+              strokeWidth="1.2"
+              strokeDasharray="6 6"
+            />
+          </g>
 
-          {/* Cambrian Ra Sandstone structural anticline contours */}
+          {/* Cap Rock Seal & Anticline Roof boundary */}
           <path
-            d="M-60 174 Q 380 86 720 104 T 1500 170"
+            d="M-60 230 Q 360 72 720 88 T 1500 226"
             fill="none"
-            stroke="rgba(245, 158, 11, 0.26)"
-            strokeWidth="1.25"
-            strokeDasharray="7 5"
+            stroke="rgba(34, 211, 238, 0.38)"
+            strokeWidth="1.5"
           />
           <path
-            d="M-60 222 Q 400 130 720 148 T 1500 218"
+            d="M-60 218 Q 360 58 720 74 T 1500 214"
             fill="none"
-            stroke="rgba(251, 191, 36, 0.22)"
-            strokeWidth="1.15"
-          />
-          <path
-            d="M-60 272 Q 420 182 720 198 T 1500 268"
-            fill="none"
-            stroke="rgba(217, 119, 6, 0.2)"
+            stroke="rgba(34, 211, 238, 0.18)"
             strokeWidth="1"
-            strokeDasharray="3 5"
+            strokeDasharray="5 5"
           />
         </svg>
 
-        {/* Reservoir inflow cross-section: hydrocarbons flow from both flanks
-            of the Cambrian Ra pay sand directly into the central wellbore
-            at x = 560 (50%) and rise into the site's production tubing. */}
+        {/* Reservoir fluid flow: realistic oil droplets in the Oil Zone & gas bubbles
+            in the Gas Cap migrating toward the central wellbore intake (x = 560). */}
         <div
           className={cn(
             "relative mx-auto h-full max-w-5xl transition-[padding] duration-300",
@@ -448,113 +485,65 @@ export function WellboreBackdrop() {
             className="absolute inset-x-0 bottom-0 h-full w-full"
           >
             <defs>
-              <linearGradient id="reservoir-inflow-left" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="rgba(245, 158, 11, 0)" />
-                <stop offset="60%" stopColor="rgba(245, 158, 11, 0.32)" />
-                <stop offset="100%" stopColor="rgba(251, 191, 36, 0.55)" />
-              </linearGradient>
-              <linearGradient id="reservoir-inflow-right" x1="1" y1="0" x2="0" y2="0">
-                <stop offset="0%" stopColor="rgba(245, 158, 11, 0)" />
-                <stop offset="60%" stopColor="rgba(245, 158, 11, 0.32)" />
-                <stop offset="100%" stopColor="rgba(251, 191, 36, 0.55)" />
-              </linearGradient>
               <radialGradient id="central-intake-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgba(251, 191, 36, 0.42)" />
-                <stop offset="55%" stopColor="rgba(16, 185, 129, 0.16)" />
+                <stop offset="0%" stopColor="rgba(245, 158, 11, 0.48)" />
+                <stop offset="50%" stopColor="rgba(16, 185, 129, 0.18)" />
                 <stop offset="100%" stopColor="rgba(7, 9, 13, 0)" />
               </radialGradient>
             </defs>
 
-            {/* Glowing intake zone where central wellbore meets Cambrian Ra sand */}
+            {/* Drawdown / drainage cone around central wellbore */}
             <ellipse
               cx="560"
-              cy="176"
-              rx="140"
-              ry="72"
+              cy="192"
+              rx="135"
+              ry="64"
               fill="url(#central-intake-glow)"
             />
 
-            {/* Left flank reservoir flow streamlines converging into central wellbore */}
+            {/* Oil droplets migrating horizontally through the Oil Leg (y ~165..222) into central wellbore */}
             {[
-              { path: "M 70 218 Q 320 205 552 178", dur: "4.4s", begin: "0s" },
-              { path: "M 95 178 Q 330 176 552 162", dur: "3.9s", begin: "-1.2s" },
-              { path: "M 135 142 Q 350 152 552 148", dur: "4.2s", begin: "-2.4s" },
-              { path: "M 110 250 Q 340 226 552 192", dur: "4.8s", begin: "-0.7s" },
-            ].map((stream, i) => (
-              <g key={`l-${i}`}>
-                <path
-                  d={stream.path}
-                  fill="none"
-                  stroke="url(#reservoir-inflow-left)"
-                  strokeWidth="1.2"
-                  strokeDasharray="6 10"
-                >
-                  <animate
-                    attributeName="stroke-dashoffset"
-                    from="32"
-                    to="0"
-                    dur="2.2s"
-                    repeatCount="indefinite"
-                  />
-                </path>
-                <circle r="2.6" fill="rgba(251, 191, 36, 0.92)">
-                  <animateMotion dur={stream.dur} begin={stream.begin} repeatCount="indefinite" path={stream.path} />
-                </circle>
-                <circle r="1.9" fill="rgba(16, 185, 129, 0.85)">
-                  <animateMotion dur={stream.dur} begin={`${parseFloat(stream.begin) - 2}s`} repeatCount="indefinite" path={stream.path} />
-                </circle>
-              </g>
+              { path: "M 130 210 Q 340 202 552 190", dur: "5.2s", begin: "0s", r: 3.2 },
+              { path: "M 180 182 Q 370 184 552 178", dur: "4.6s", begin: "-1.5s", r: 2.7 },
+              { path: "M 220 225 Q 390 214 552 200", dur: "5.6s", begin: "-2.8s", r: 3.4 },
+              { path: "M 990 210 Q 780 202 568 190", dur: "5.2s", begin: "-0.8s", r: 3.2 },
+              { path: "M 940 182 Q 750 184 568 178", dur: "4.6s", begin: "-2.2s", r: 2.7 },
+              { path: "M 900 225 Q 730 214 568 200", dur: "5.6s", begin: "-3.4s", r: 3.4 },
+            ].map((oil, i) => (
+              <circle key={`oil-${i}`} r={oil.r} fill="rgba(245, 158, 11, 0.88)">
+                <animateMotion dur={oil.dur} begin={oil.begin} repeatCount="indefinite" path={oil.path} />
+              </circle>
             ))}
 
-            {/* Right flank reservoir flow streamlines converging into central wellbore */}
+            {/* Gas bubbles rising gently inside the Gas Cap (y ~108..146) toward the crest/wellbore */}
             {[
-              { path: "M 1050 218 Q 800 205 568 178", dur: "4.4s", begin: "-0.4s" },
-              { path: "M 1025 178 Q 790 176 568 162", dur: "3.9s", begin: "-1.7s" },
-              { path: "M 985 142 Q 770 152 568 148", dur: "4.2s", begin: "-2.9s" },
-              { path: "M 1010 250 Q 780 226 568 192", dur: "4.8s", begin: "-1.1s" },
-            ].map((stream, i) => (
-              <g key={`r-${i}`}>
-                <path
-                  d={stream.path}
-                  fill="none"
-                  stroke="url(#reservoir-inflow-right)"
-                  strokeWidth="1.2"
-                  strokeDasharray="6 10"
-                >
-                  <animate
-                    attributeName="stroke-dashoffset"
-                    from="32"
-                    to="0"
-                    dur="2.2s"
-                    repeatCount="indefinite"
-                  />
-                </path>
-                <circle r="2.6" fill="rgba(251, 191, 36, 0.92)">
-                  <animateMotion dur={stream.dur} begin={stream.begin} repeatCount="indefinite" path={stream.path} />
-                </circle>
-                <circle r="1.9" fill="rgba(16, 185, 129, 0.85)">
-                  <animateMotion dur={stream.dur} begin={`${parseFloat(stream.begin) - 2}s`} repeatCount="indefinite" path={stream.path} />
-                </circle>
-              </g>
+              { path: "M 320 144 Q 440 128 552 126", dur: "3.8s", begin: "0s", r: 2.2 },
+              { path: "M 380 132 Q 470 120 552 118", dur: "3.4s", begin: "-1.4s", r: 1.9 },
+              { path: "M 800 144 Q 680 128 568 126", dur: "3.8s", begin: "-0.7s", r: 2.2 },
+              { path: "M 740 132 Q 650 120 568 118", dur: "3.4s", begin: "-2.1s", r: 1.9 },
+            ].map((gas, i) => (
+              <circle key={`gas-${i}`} r={gas.r} fill="rgba(52, 211, 153, 0.85)">
+                <animateMotion dur={gas.dur} begin={gas.begin} repeatCount="indefinite" path={gas.path} />
+              </circle>
             ))}
 
-            {/* Upward production flow rising into the site's central tubing */}
+            {/* Multiphase Oil + Gas production rising up into the site's central tubing */}
             {[
-              { x: 556, dur: "2.4s", begin: "0s", color: "rgba(251, 191, 36, 0.95)", r: 2.8 },
-              { x: 564, dur: "2.4s", begin: "-0.8s", color: "rgba(16, 185, 129, 0.9)", r: 2.2 },
-              { x: 560, dur: "2.4s", begin: "-1.6s", color: "rgba(245, 158, 11, 0.95)", r: 3.0 },
+              { x: 556, dur: "2.2s", begin: "0s", color: "rgba(251, 191, 36, 0.95)", r: 3.0 },
+              { x: 564, dur: "2.2s", begin: "-0.7s", color: "rgba(52, 211, 153, 0.9)", r: 2.2 },
+              { x: 560, dur: "2.2s", begin: "-1.4s", color: "rgba(245, 158, 11, 0.95)", r: 3.2 },
             ].map((up, i) => (
-              <circle key={`up-${i}`} cx={up.x} cy="175" r={up.r} fill={up.color}>
+              <circle key={`up-${i}`} cx={up.x} cy="195" r={up.r} fill={up.color}>
                 <animate
                   attributeName="cy"
-                  values="192;18"
+                  values="200;16"
                   dur={up.dur}
                   begin={up.begin}
                   repeatCount="indefinite"
                 />
                 <animate
                   attributeName="opacity"
-                  values="0.2;1;0"
+                  values="0.25;1;0"
                   dur={up.dur}
                   begin={up.begin}
                   repeatCount="indefinite"
@@ -563,18 +552,26 @@ export function WellboreBackdrop() {
             ))}
           </svg>
 
-          {/* Clean localized micro-annotations above the Footer */}
-          <div className="pointer-events-none absolute inset-x-4 top-6 flex justify-end font-mono text-[10px] tracking-wider sm:inset-x-8">
-            <span className="rounded border border-cyan-400/25 bg-[#07090d]/80 px-2 py-0.5 text-cyan-300/80 whitespace-nowrap">
+          {/* Clean localized micro-annotations for Gas Cap / Oil Zone / OWC */}
+          <div className="pointer-events-none absolute inset-x-4 top-6 flex flex-wrap items-center justify-between gap-2 font-mono text-[10px] tracking-wider sm:inset-x-8">
+            <span className="rounded border border-emerald-400/30 bg-[#07090d]/85 px-2 py-0.5 text-emerald-300/90 whitespace-nowrap">
+              {locale === "ar" ? "قبة الغاز · Gas Cap (CH₄)" : "Gas Cap · GOC"}
+            </span>
+            <span className="rounded border border-cyan-400/25 bg-[#07090d]/85 px-2 py-0.5 text-cyan-300/80 whitespace-nowrap">
               {locale === "ar" ? "~3,250 م · طبقة الغطاء Cap Rock" : "~3,250 m · Cap Rock Seal"}
             </span>
           </div>
 
           <div className="well-content-shift absolute inset-x-0 bottom-[118px] sm:bottom-[130px]">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-6 font-mono text-[10px] tracking-wider sm:px-8">
-              <span className="rounded border border-amber-400/30 bg-[#07090d]/85 px-2.5 py-0.5 text-amber-300/85 whitespace-nowrap">
-                {labels.strataPay}
-              </span>
+              <div className="flex items-center gap-2">
+                <span className="rounded border border-amber-400/35 bg-[#07090d]/85 px-2.5 py-0.5 text-amber-300/90 whitespace-nowrap">
+                  {locale === "ar" ? "نطاق النفط · Oil Zone" : "Oil Pay Zone"}
+                </span>
+                <span className="hidden rounded border border-cyan-400/25 bg-[#07090d]/85 px-2 py-0.5 text-cyan-300/80 whitespace-nowrap sm:inline">
+                  {locale === "ar" ? "تلامس نفط-ماء · OWC" : "OWC · Aquifer"}
+                </span>
+              </div>
 
               <span className="rounded border border-amber-500/40 bg-[#07090d]/90 px-2.5 py-0.5 text-amber-300 whitespace-nowrap">
                 {labels.reservoir}

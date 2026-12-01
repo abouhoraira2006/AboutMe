@@ -170,10 +170,27 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
         aria-label={ruler.title}
         className="fixed bottom-0 start-0 top-0 z-30 hidden w-[280px] select-none border-e border-white/[0.06] bg-[#07090d]/45 backdrop-blur-sm xl:block"
       >
+        {/* Dedicated top bar for the Side Corridor so Return button never overlaps X-mas Tree */}
+        <div className="absolute inset-x-0 top-0 z-20 flex h-11 items-center justify-between border-b border-white/[0.06] bg-[#07090d]/80 px-2.5">
+          <span className="truncate font-mono text-[9.5px] font-semibold uppercase tracking-[0.14em] text-cyan-300/85">
+            {ruler.surfaceLabel} · {ruler.reservoirLabel}
+          </span>
+          <button
+            type="button"
+            onClick={() => setWellMode("backdrop")}
+            aria-label={locale === "ar" ? "إرجاع البئر للوسط" : "Return well to center"}
+            title={locale === "ar" ? "إرجاع البئر للوسط" : "Return to center"}
+            className="press inline-flex shrink-0 items-center gap-1 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.18)] transition-colors hover:border-amber-400/60 hover:bg-amber-500/20"
+          >
+            <Minimize2 className="size-3 shrink-0" aria-hidden />
+            <span>{locale === "ar" ? "إرجاع" : "Center"}</span>
+          </button>
+        </div>
+
         {/* Left/start strip (w-16): Depth Ruler (0 m .. 3,400 m) */}
         <nav
           aria-label={ruler.title}
-          className="absolute inset-y-0 start-0 w-16 border-e border-white/[0.05]"
+          className="absolute bottom-0 start-0 top-11 w-16 border-e border-white/[0.05]"
         >
           {/* SURFACE (top-3) & TD 3,400 m (bottom-3) safely outside inset-y-12 track */}
           <div
@@ -286,17 +303,7 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
         </nav>
 
         {/* Right/end wellbore schematic column */}
-        <div className="absolute inset-y-0 start-16 end-0">
-          <button
-            type="button"
-            onClick={() => setWellMode("backdrop")}
-            aria-label={locale === "ar" ? "إرجاع البئر للوسط" : "Return well to center"}
-            title={locale === "ar" ? "إرجاع البئر للوسط" : "Return to center"}
-            className="press absolute end-2 top-3 z-20 inline-flex items-center gap-1 rounded-full border border-amber-500/35 bg-[#0d1117]/90 px-2.5 py-1 font-mono text-[10px] font-semibold text-amber-300 shadow-[0_0_12px_rgba(245,158,11,0.2)] transition-colors hover:border-amber-400/60 hover:bg-amber-500/15"
-          >
-            <Minimize2 className="size-3 shrink-0" aria-hidden />
-            <span>{locale === "ar" ? "إرجاع" : "Center"}</span>
-          </button>
+        <div className="absolute bottom-0 end-0 start-16 top-11">
           <WellboreSchematic
             variant="corridor"
             activeIndex={displayIndex}
