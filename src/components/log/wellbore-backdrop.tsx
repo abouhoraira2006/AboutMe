@@ -319,7 +319,7 @@ export function WellboreBackdrop() {
          ================================================================ */}
       <div
         className={cn(
-          "pointer-events-none absolute bottom-[220px] left-1/2 top-[92px] w-[200px] -translate-x-1/2 opacity-[0.9] sm:bottom-[250px] sm:top-[100px] sm:w-[220px]",
+          "pointer-events-none absolute bottom-[220px] end-1 top-[92px] w-[104px] opacity-90 sm:bottom-[250px] sm:end-2 sm:top-[100px] sm:w-[132px] lg:end-auto lg:left-1/2 lg:w-[200px] lg:-translate-x-1/2",
           wellMode === "side" && "xl:hidden",
         )}
       >
@@ -385,23 +385,23 @@ export function WellboreBackdrop() {
               <path d="M-60 230 Q 360 72 720 88 T 1500 226 L 1500 340 L -60 340 Z" />
             </clipPath>
 
-            {/* Gas Cap gradient (emerald/cyan) */}
+            {/* Gas Cap gradient (emerald/cyan vapor) */}
             <linearGradient id="reservoir-gas-cap" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="rgba(16, 185, 129, 0.28)" />
-              <stop offset="70%" stopColor="rgba(34, 211, 238, 0.14)" />
-              <stop offset="100%" stopColor="rgba(16, 185, 129, 0.06)" />
+              <stop offset="0%" stopColor="rgba(16, 185, 129, 0.30)" />
+              <stop offset="65%" stopColor="rgba(34, 211, 238, 0.16)" />
+              <stop offset="100%" stopColor="rgba(16, 185, 129, 0.08)" />
             </linearGradient>
 
-            {/* Oil Leg gradient (rich crude amber/gold) */}
+            {/* Oil Leg gradient (viscous crude amber/gold) */}
             <linearGradient id="reservoir-oil-leg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="rgba(245, 158, 11, 0.34)" />
-              <stop offset="55%" stopColor="rgba(217, 119, 6, 0.24)" />
-              <stop offset="100%" stopColor="rgba(146, 64, 14, 0.16)" />
+              <stop offset="0%" stopColor="rgba(245, 158, 11, 0.36)" />
+              <stop offset="50%" stopColor="rgba(217, 119, 6, 0.28)" />
+              <stop offset="100%" stopColor="rgba(146, 64, 14, 0.20)" />
             </linearGradient>
 
             {/* Water / Aquifer gradient */}
             <linearGradient id="reservoir-water-zone" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="rgba(14, 116, 144, 0.20)" />
+              <stop offset="0%" stopColor="rgba(14, 116, 144, 0.22)" />
               <stop offset="100%" stopColor="rgba(7, 9, 13, 0.05)" />
             </linearGradient>
 
@@ -423,10 +423,53 @@ export function WellboreBackdrop() {
 
           {/* Layered Gas Cap / Oil Leg / Water Aquifer clipped inside the Cambrian Ra dome */}
           <g clipPath="url(#anticline-trap-clip)">
-            {/* 1. Gas Cap (y: 80..152) */}
+            {/* 1. Gas Cap (y: 70..152) */}
             <rect x="-60" y="70" width="1560" height="82" fill="url(#reservoir-gas-cap)" />
+            {/* Animated shimmering gas vapor wave */}
+            <path
+              d="M -180 128 Q -90 118 0 128 T 180 128 T 360 128 T 540 128 T 720 128 T 900 128 T 1080 128 T 1260 128 T 1440 128 T 1620 128 L 1620 154 L -180 154 Z"
+              fill="rgba(52, 211, 153, 0.10)"
+            >
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                from="0 0"
+                to="180 0"
+                dur="7s"
+                repeatCount="indefinite"
+              />
+            </path>
+
             {/* 2. Oil Pay Zone (y: 152..236) */}
             <rect x="-60" y="152" width="1560" height="84" fill="url(#reservoir-oil-leg)" />
+            {/* Animated flowing crude oil liquid wave layers */}
+            <path
+              d="M -240 176 Q -120 166 0 176 T 240 176 T 480 176 T 720 176 T 960 176 T 1200 176 T 1440 176 T 1680 176 L 1680 238 L -240 238 Z"
+              fill="rgba(245, 158, 11, 0.16)"
+            >
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                from="0 0"
+                to="240 0"
+                dur="6s"
+                repeatCount="indefinite"
+              />
+            </path>
+            <path
+              d="M -240 202 Q -120 192 0 202 T 240 202 T 480 202 T 720 202 T 960 202 T 1200 202 T 1440 202 T 1680 202 L 1680 238 L -240 238 Z"
+              fill="rgba(217, 119, 6, 0.18)"
+            >
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                from="240 0"
+                to="0 0"
+                dur="8.5s"
+                repeatCount="indefinite"
+              />
+            </path>
+
             {/* 3. Formation Water / Aquifer (y: 236..340) */}
             <rect x="-60" y="236" width="1560" height="104" fill="url(#reservoir-water-zone)" />
             {/* Porous sandstone grain texture */}
@@ -438,7 +481,7 @@ export function WellboreBackdrop() {
               y1="152"
               x2="1500"
               y2="152"
-              stroke="rgba(16, 185, 129, 0.45)"
+              stroke="rgba(16, 185, 129, 0.5)"
               strokeWidth="1.2"
               strokeDasharray="8 5"
             />
@@ -448,7 +491,7 @@ export function WellboreBackdrop() {
               y1="236"
               x2="1500"
               y2="236"
-              stroke="rgba(34, 211, 238, 0.35)"
+              stroke="rgba(34, 211, 238, 0.4)"
               strokeWidth="1.2"
               strokeDasharray="6 6"
             />
@@ -470,8 +513,8 @@ export function WellboreBackdrop() {
           />
         </svg>
 
-        {/* Reservoir fluid flow: realistic oil droplets in the Oil Zone & gas bubbles
-            in the Gas Cap migrating toward the central wellbore intake (x = 560). */}
+        {/* Reservoir fluid flow: smooth viscous crude oil & gas vapor
+            flowing like real liquid into the central wellbore at x = 560. */}
         <div
           className={cn(
             "relative mx-auto h-full max-w-5xl transition-[padding] duration-300",
@@ -485,71 +528,96 @@ export function WellboreBackdrop() {
             className="absolute inset-x-0 bottom-0 h-full w-full"
           >
             <defs>
+              {/* Soft liquid glow & viscous oil gradient */}
               <radialGradient id="central-intake-glow" cx="50%" cy="50%" r="50%">
-                <stop offset="0%" stopColor="rgba(245, 158, 11, 0.48)" />
-                <stop offset="50%" stopColor="rgba(16, 185, 129, 0.18)" />
+                <stop offset="0%" stopColor="rgba(245, 158, 11, 0.45)" />
+                <stop offset="50%" stopColor="rgba(16, 185, 129, 0.14)" />
                 <stop offset="100%" stopColor="rgba(7, 9, 13, 0)" />
               </radialGradient>
+
+              <radialGradient id="oil-blob-grad" cx="40%" cy="40%" r="60%">
+                <stop offset="0%" stopColor="rgba(251, 191, 36, 0.95)" />
+                <stop offset="55%" stopColor="rgba(217, 119, 6, 0.78)" />
+                <stop offset="100%" stopColor="rgba(180, 83, 9, 0)" />
+              </radialGradient>
+
+              <radialGradient id="gas-wisp-grad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stopColor="rgba(52, 211, 153, 0.65)" />
+                <stop offset="60%" stopColor="rgba(34, 211, 238, 0.25)" />
+                <stop offset="100%" stopColor="rgba(16, 185, 129, 0)" />
+              </radialGradient>
+
+              <linearGradient id="liquid-column-grad" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="rgba(245, 158, 11, 0.55)" />
+                <stop offset="60%" stopColor="rgba(251, 191, 36, 0.35)" />
+                <stop offset="100%" stopColor="rgba(16, 185, 129, 0.15)" />
+              </linearGradient>
+
+              {/* Subtle fluid blur so adjacent oil drops blend like viscous liquid */}
+              <filter id="fluid-soft" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2.2" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
             </defs>
 
-            {/* Drawdown / drainage cone around central wellbore */}
+            {/* Drawdown / drainage funnel around central wellbore */}
             <ellipse
               cx="560"
-              cy="192"
-              rx="135"
-              ry="64"
+              cy="184"
+              rx="155"
+              ry="62"
               fill="url(#central-intake-glow)"
             />
 
-            {/* Oil droplets migrating horizontally through the Oil Leg (y ~165..222) into central wellbore */}
-            {[
-              { path: "M 130 210 Q 340 202 552 190", dur: "5.2s", begin: "0s", r: 3.2 },
-              { path: "M 180 182 Q 370 184 552 178", dur: "4.6s", begin: "-1.5s", r: 2.7 },
-              { path: "M 220 225 Q 390 214 552 200", dur: "5.6s", begin: "-2.8s", r: 3.4 },
-              { path: "M 990 210 Q 780 202 568 190", dur: "5.2s", begin: "-0.8s", r: 3.2 },
-              { path: "M 940 182 Q 750 184 568 178", dur: "4.6s", begin: "-2.2s", r: 2.7 },
-              { path: "M 900 225 Q 730 214 568 200", dur: "5.6s", begin: "-3.4s", r: 3.4 },
-            ].map((oil, i) => (
-              <circle key={`oil-${i}`} r={oil.r} fill="rgba(245, 158, 11, 0.88)">
-                <animateMotion dur={oil.dur} begin={oil.begin} repeatCount="indefinite" path={oil.path} />
-              </circle>
-            ))}
+            {/* Continuous liquid oil & gas column rising smoothly into central wellbore */}
+            <path
+              d="M 526 210 Q 546 175 552 120 L 555 0 L 565 0 L 568 120 Q 574 175 594 210 Z"
+              fill="url(#liquid-column-grad)"
+              opacity="0.7"
+            />
 
-            {/* Gas bubbles rising gently inside the Gas Cap (y ~108..146) toward the crest/wellbore */}
-            {[
-              { path: "M 320 144 Q 440 128 552 126", dur: "3.8s", begin: "0s", r: 2.2 },
-              { path: "M 380 132 Q 470 120 552 118", dur: "3.4s", begin: "-1.4s", r: 1.9 },
-              { path: "M 800 144 Q 680 128 568 126", dur: "3.8s", begin: "-0.7s", r: 2.2 },
-              { path: "M 740 132 Q 650 120 568 118", dur: "3.4s", begin: "-2.1s", r: 1.9 },
-            ].map((gas, i) => (
-              <circle key={`gas-${i}`} r={gas.r} fill="rgba(52, 211, 153, 0.85)">
-                <animateMotion dur={gas.dur} begin={gas.begin} repeatCount="indefinite" path={gas.path} />
-              </circle>
-            ))}
+            {/* Viscous crude oil blobs flowing like liquid from left & right flanks into central funnel */}
+            <g filter="url(#fluid-soft)">
+              {[
+                { path: "M 70 210 Q 320 202 548 188 Q 558 175 560 40", dur: "6.4s", begin: "0s", rx: 14, ry: 5.5 },
+                { path: "M 110 184 Q 350 186 550 176 Q 558 164 560 32", dur: "5.8s", begin: "-2.1s", rx: 12, ry: 4.8 },
+                { path: "M 160 224 Q 370 214 552 198 Q 559 180 560 50", dur: "6.8s", begin: "-4.2s", rx: 15, ry: 5.8 },
+                { path: "M 1050 210 Q 800 202 572 188 Q 562 175 560 40", dur: "6.4s", begin: "-1.1s", rx: 14, ry: 5.5 },
+                { path: "M 1010 184 Q 770 186 570 176 Q 562 164 560 32", dur: "5.8s", begin: "-3.2s", rx: 12, ry: 4.8 },
+                { path: "M 960 224 Q 750 214 568 198 Q 561 180 560 50", dur: "6.8s", begin: "-5.1s", rx: 15, ry: 5.8 },
+              ].map((oil, i) => (
+                <ellipse key={`fluid-oil-${i}`} rx={oil.rx} ry={oil.ry} fill="url(#oil-blob-grad)">
+                  <animateMotion
+                    dur={oil.dur}
+                    begin={oil.begin}
+                    repeatCount="indefinite"
+                    rotate="auto"
+                    path={oil.path}
+                  />
+                </ellipse>
+              ))}
 
-            {/* Multiphase Oil + Gas production rising up into the site's central tubing */}
-            {[
-              { x: 556, dur: "2.2s", begin: "0s", color: "rgba(251, 191, 36, 0.95)", r: 3.0 },
-              { x: 564, dur: "2.2s", begin: "-0.7s", color: "rgba(52, 211, 153, 0.9)", r: 2.2 },
-              { x: 560, dur: "2.2s", begin: "-1.4s", color: "rgba(245, 158, 11, 0.95)", r: 3.2 },
-            ].map((up, i) => (
-              <circle key={`up-${i}`} cx={up.x} cy="195" r={up.r} fill={up.color}>
-                <animate
-                  attributeName="cy"
-                  values="200;16"
-                  dur={up.dur}
-                  begin={up.begin}
-                  repeatCount="indefinite"
-                />
-                <animate
-                  attributeName="opacity"
-                  values="0.25;1;0"
-                  dur={up.dur}
-                  begin={up.begin}
-                  repeatCount="indefinite"
-                />
-              </circle>
-            ))}
+              {/* Soft gas vapor wisps drifting in Gas Cap & rising with the oil */}
+              {[
+                { path: "M 280 138 Q 420 124 554 116 Q 559 90 560 12", dur: "5.2s", begin: "0s", rx: 10, ry: 3.5 },
+                { path: "M 840 138 Q 700 124 566 116 Q 561 90 560 12", dur: "5.2s", begin: "-2.6s", rx: 10, ry: 3.5 },
+                { path: "M 380 122 Q 470 112 556 104 Q 559 80 560 8", dur: "4.6s", begin: "-1.3s", rx: 8, ry: 3 },
+                { path: "M 740 122 Q 650 112 564 104 Q 561 80 560 8", dur: "4.6s", begin: "-3.5s", rx: 8, ry: 3 },
+              ].map((gas, i) => (
+                <ellipse key={`fluid-gas-${i}`} rx={gas.rx} ry={gas.ry} fill="url(#gas-wisp-grad)">
+                  <animateMotion
+                    dur={gas.dur}
+                    begin={gas.begin}
+                    repeatCount="indefinite"
+                    rotate="auto"
+                    path={gas.path}
+                  />
+                </ellipse>
+              ))}
+            </g>
           </svg>
 
           {/* Clean localized micro-annotations for Gas Cap / Oil Zone / OWC */}
@@ -563,9 +631,9 @@ export function WellboreBackdrop() {
           </div>
 
           <div className="well-content-shift absolute inset-x-0 bottom-[118px] sm:bottom-[130px]">
-            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-6 font-mono text-[10px] tracking-wider sm:px-8">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 font-mono text-[9.5px] tracking-wider sm:px-8 sm:text-[10px]">
               <div className="flex items-center gap-2">
-                <span className="rounded border border-amber-400/35 bg-[#07090d]/85 px-2.5 py-0.5 text-amber-300/90 whitespace-nowrap">
+                <span className="rounded border border-amber-400/35 bg-[#07090d]/85 px-2 py-0.5 text-amber-300/90 whitespace-nowrap">
                   {locale === "ar" ? "نطاق النفط · Oil Zone" : "Oil Pay Zone"}
                 </span>
                 <span className="hidden rounded border border-cyan-400/25 bg-[#07090d]/85 px-2 py-0.5 text-cyan-300/80 whitespace-nowrap sm:inline">
@@ -573,7 +641,30 @@ export function WellboreBackdrop() {
                 </span>
               </div>
 
-              <span className="rounded border border-amber-500/40 bg-[#07090d]/90 px-2.5 py-0.5 text-amber-300 whitespace-nowrap">
+              {/* Live Pressure & Production Rate Telemetry */}
+              <div
+                dir="ltr"
+                className="tnum inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-[#07090d]/90 px-3 py-0.5 text-[9.5px] shadow-[0_0_16px_rgba(245,158,11,0.12)] sm:text-[10px]"
+              >
+                <span className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-400 shadow-[0_0_6px_rgba(16,185,129,0.85)]" />
+                <span className="font-semibold text-amber-300 whitespace-nowrap">
+                  Pr 355 bar
+                </span>
+                <span className="text-white/25">·</span>
+                <span className="font-semibold text-amber-200 whitespace-nowrap">
+                  4,820 BOPD
+                </span>
+                <span className="hidden text-white/25 sm:inline">·</span>
+                <span className="hidden text-emerald-300/90 whitespace-nowrap sm:inline">
+                  GOR 720 scf/bbl
+                </span>
+                <span className="hidden text-white/25 md:inline">·</span>
+                <span className="hidden text-cyan-300/85 whitespace-nowrap md:inline">
+                  Choke 32/64&quot;
+                </span>
+              </div>
+
+              <span className="max-w-full truncate rounded border border-amber-500/40 bg-[#07090d]/90 px-2 py-0.5 text-amber-300">
                 {labels.reservoir}
               </span>
             </div>

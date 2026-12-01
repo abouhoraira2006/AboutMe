@@ -168,7 +168,7 @@ export function DepthRuler({ totalDepth = 3400 }: { totalDepth?: number }) {
          ==================================================================== */}
       <aside
         aria-label={ruler.title}
-        className="fixed bottom-0 start-0 top-0 z-30 hidden w-[280px] select-none border-e border-white/[0.06] bg-[#07090d]/45 backdrop-blur-sm xl:block"
+        className="fixed bottom-0 start-0 top-0 z-40 hidden w-[280px] select-none border-e border-white/[0.06] bg-[#07090d]/45 backdrop-blur-sm xl:block"
       >
         {/* Dedicated top bar for the Side Corridor so Return button never overlaps X-mas Tree */}
         <div className="absolute inset-x-0 top-0 z-20 flex h-11 items-center justify-between border-b border-white/[0.06] bg-[#07090d]/80 px-2.5">

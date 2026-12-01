@@ -129,12 +129,12 @@ export function Header() {
     stations.find((station) => station.id === activeStationId) ?? stations[0];
 
   return (
-    <header className="well-header-shift sticky top-0 z-50 px-3 pt-3 transition-[padding] duration-300 sm:px-4 sm:pt-4">
+    <header className="well-header-shift pointer-events-none sticky top-0 z-50 px-3 pt-3 transition-[padding] duration-300 sm:px-4 sm:pt-4">
       {/* Floating obsidian glass capsule: permanent Liquid Glass showcase
           with emerald/cyan & amber-gold engineering accents and active
           scrollspy highlight. */}
       <div
-        className="entrance lg relative mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 rounded-full ps-4 pe-2 sm:max-w-3xl sm:ps-5"
+        className="entrance lg pointer-events-auto relative mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 rounded-full ps-4 pe-2 sm:max-w-3xl sm:ps-5"
         style={{ "--enter-d": "0ms", "--enter-y": "10px" } as React.CSSProperties}
       >
         <a
@@ -226,7 +226,7 @@ export function Header() {
 
       {/* Sleek 1-line Top Telemetry Strip beneath the floating header capsule */}
       {activeStation ? (
-        <div className="mx-auto mt-2 max-w-2xl sm:max-w-3xl">
+        <div className="pointer-events-auto mx-auto mt-2 max-w-2xl sm:max-w-3xl">
           <div className="lg flex h-8 items-center justify-between gap-2 rounded-full ps-3 pe-1.5 text-[11px] sm:gap-3 sm:ps-3.5 sm:pe-2">
             <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
               <span

@@ -898,13 +898,15 @@ export function WellboreSchematic({
                 style={{ top: item.topPx !== undefined ? `${item.topPx}px` : `${item.topPct}%` }}
                 className={cn(
                   "absolute flex -translate-y-1/2 items-center gap-1",
-                  isRight ? "left-[calc(50%+18px)]" : "right-[calc(50%+18px)] flex-row-reverse",
+                  isRight
+                    ? "right-[calc(50%+16px)] flex-row-reverse lg:left-[calc(50%+18px)] lg:right-auto lg:flex-row"
+                    : "right-[calc(50%+16px)] flex-row-reverse lg:right-[calc(50%+18px)]",
                 )}
               >
-                <span className={cn("h-px w-2.5 shrink-0", leaderColor)} />
+                <span className={cn("h-px w-2 shrink-0 lg:w-2.5", leaderColor)} />
                 <span
                   className={cn(
-                    "whitespace-nowrap rounded border px-1.5 py-0.5 font-mono text-[8.5px] font-semibold leading-none shadow-sm",
+                    "whitespace-nowrap rounded border px-1 py-0.5 font-mono text-[7.5px] font-semibold leading-none shadow-sm lg:px-1.5 lg:text-[8.5px]",
                     toneClass,
                   )}
                 >
